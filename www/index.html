@@ -6,6 +6,12 @@
 <style>
 :root{--ink:#172b4d;--muted:#667085;--line:#e4e7ec;--blue:#173b70;--gold:#d6a52a;--bg:#f4f6fb;--white:#fff;--red:#b93838;--green:#18794e}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Noto Nastaliq Urdu",Arial,sans-serif}header{background:#142f55;color:#fff;padding:17px 14px;text-align:center}header h1{font-size:23px;margin:0 0 5px}header p{margin:0;color:#f6df9b;font-size:13px}nav{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;background:#fff;padding:9px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}button,.btn{border:0;border-radius:9px;padding:10px 13px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer;font-size:14px}button.secondary{background:#e9eef7;color:#173b70}button.danger{background:var(--red)}button.light{background:#fff;color:var(--blue);border:1px solid var(--blue)}main{max-width:1100px;margin:17px auto;padding:0 11px}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:13px;box-shadow:0 2px 8px #17212b08}h2{font-size:19px;margin:0 0 13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}.field input,.field textarea,.field select{width:100%;border:1px solid #ccd3da;border-radius:8px;padding:11px;font:inherit;font-size:15px;background:#fff}.field textarea{min-height:68px}.full{grid-column:1/-1}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}.summary{display:flex;gap:10px;flex-wrap:wrap}.stat{flex:1;min-width:135px;background:#f1f5fa;padding:12px;border-radius:10px}.stat small{display:block;color:var(--muted)}.stat strong{font-size:20px}table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:9px;text-align:right;vertical-align:top}th{background:#f6f8f9}.tablewrap{overflow:auto}.muted,.notice{color:var(--muted)}.notice{font-size:13px;line-height:1.7}.hidden{display:none!important}.search{max-width:340px}.empty{text-align:center;color:var(--muted);padding:20px}.positive{color:var(--green);font-weight:bold}.negative{color:var(--red);font-weight:bold}.customer-card{border:1px solid var(--line);border-radius:11px;padding:12px;margin:9px 0}.customer-card h3{margin:0 0 7px;font-size:17px}.badge{display:inline-block;border-radius:20px;padding:4px 9px;background:#eaf2ff;font-size:12px}.overlay{position:fixed;inset:0;background:#101828eF;z-index:20;display:flex;align-items:center;justify-content:center;padding:18px}.lockbox{background:#fff;border-radius:16px;padding:20px;width:min(390px,100%);text-align:center}.lockbox h2{margin-bottom:8px}.lockbox input{width:100%;padding:14px;border:1px solid #ccd3da;border-radius:9px;font-size:22px;text-align:center;letter-spacing:8px;margin:12px 0}.billhead{text-align:center;border-bottom:2px solid #174d40;padding-bottom:11px;margin-bottom:12px}.billhead h2{font-size:22px;margin:0}.billmeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0}.amounts{max-width:340px;margin-right:auto}.amounts div{display:flex;justify-content:space-between;padding:7px;border-bottom:1px solid var(--line)}.billfoot{text-align:center;border-top:1px dashed #aaa;padding-top:12px;margin-top:18px;color:#555}@media(max-width:650px){.grid{grid-template-columns:1fr}.full{grid-column:auto}header h1{font-size:20px}.actions button{flex:1}th,td{padding:7px;font-size:12px}}@media print{body{background:#fff}header,nav,.no-print,.screen-only{display:none!important}main{margin:0;padding:0;max-width:none}.panel{border:0;box-shadow:none;padding:0}#billPreview{display:block!important}}
+
+/* ABID UI UPDATE */
+header{background:#b42318;color:#fff}
+header h1{font-weight:900}
+nav button.active{background:#fff1b8!important;color:#713f12!important;border:1px solid #e6c65c}
+nav button{transition:background .2s}
 </style>
 </head>
 <body>
@@ -20,7 +26,7 @@
 <section id="customers" class="panel hidden"><h2>کسٹمرز کے مستقل کھاتے</h2><p class="notice">ہر کسٹمر کا اپنا مستقل کھاتہ ہے۔ کسٹمر کے نام اور موبائل نمبر سے پرانے بل اسی کھاتے میں منتقل کیے جائیں گے۔</p><div class="summary"><div class="stat"><small>کل بل</small><strong id="countBills">0</strong></div><div class="stat"><small>کل بلوں کی رقم</small><strong id="sumTotal">0</strong></div><div class="stat"><small>کسٹمر سے وصولی</small><strong id="sumReceived">0</strong></div><div class="stat"><small>نیٹ بقایا</small><strong id="sumBalance">0</strong></div></div><div class="field" style="margin-top:12px"><label>کسٹمر تلاش کریں</label><input id="searchCustomers" class="search" oninput="renderCustomers()" placeholder="نام یا موبائل"></div><div id="customerRows"></div></section>
 <section id="receivables" class="panel hidden"><h2>جو پیسے لینے ہیں</h2><p class="notice">یہاں صرف ان کسٹمرز کی فہرست ہے جن کے ذمے رقم باقی ہے۔</p><div id="receivableRows"></div></section>
 <section id="ledger" class="panel hidden"><h2 id="ledgerTitle">کسٹمر کھاتہ</h2><div id="ledgerSummary" class="summary"></div><div class="actions no-print"><button onclick="openTxn('receipt')">پیسے وصول کریں</button><button class="secondary" onclick="openTxn('payment')">پیسے ادا کریں</button><button class="light" onclick="shareSevenDays()">آخری 7 دن WhatsApp</button><button onclick="shareReceivableReminder()">WhatsApp بقایا یاددہانی</button><button class="secondary" onclick="show('customers')">واپس</button></div><div class="panel" style="margin-top:13px;background:#f8fafc"><h3 style="margin:0 0 10px">نئی کھاتہ انٹری</h3><input type="hidden" id="txnId"><div class="grid"><div class="field"><label>قسم</label><select id="txnType"><option value="receipt">پیسے وصول کریں — کسٹمر سے رقم ملی</option><option value="payment">پیسے ادا کریں — کسٹمر کو رقم دی</option></select></div><div class="field"><label>رقم (روپے)</label><input id="txnAmount" type="number" min="0.01" step="0.01"></div><div class="field"><label>تاریخ اور وقت</label><input id="txnDate" type="datetime-local"></div><div class="field"><label>تفصیل / نوٹ</label><input id="txnNote" placeholder="مثلاً ایڈوانس، واپسی، ادائیگی"></div></div><div class="actions"><button onclick="saveTxn()">انٹری محفوظ کریں</button><button class="secondary" onclick="clearTxn()">صاف کریں</button></div></div><h3>مکمل کھاتہ</h3><div class="tablewrap"><table><thead><tr><th>تاریخ / وقت</th><th>تفصیل</th><th>وصولی</th><th>ادائیگی</th><th>بیلنس</th><th>اختیارات</th></tr></thead><tbody id="txnRows"></tbody></table></div></section>
-<section id="backup" class="panel hidden"><h2>مکمل بیک اپ اور بحالی</h2><p class="notice">بیک اپ میں پرانے بل، کسٹمر کھاتے، تمام وصولیاں اور ادائیگیاں شامل ہوں گی۔ نئی فائل محفوظ جگہ پر رکھیں۔ Import موجودہ ریکارڈ کو مٹائے بغیر ID کے مطابق ریکارڈ ملائے گا۔</p><div class="actions"><button onclick="exportData()">تمام ریکارڈ Export کریں</button><label class="btn light" for="importFile">بیک اپ Import کریں</label><input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)"></div></section>
+<section id="backup" class="panel hidden"><h2>مکمل بیک اپ اور بحالی</h2><p class="notice">بیک اپ میں پرانے بل، کسٹمر کھاتے، تمام وصولیاں اور ادائیگیاں شامل ہوں گی۔ نئی فائل محفوظ جگہ پر رکھیں۔ Import موجودہ ریکارڈ کو مٹائے بغیر ID کے مطابق ریکارڈ ملائے گا۔</p><div class="actions"><button onclick="exportData()">موبائل میں بیک اپ Export کریں</button><label class="btn light" for="importFile">موبائل بیک اپ Import کریں</label><input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)"><button onclick="window.createCloudBackup?.()">ابھی آن لائن بیک اپ بنائیں</button><button class="secondary" onclick="window.loadCloudBackups?.()">آن لائن بیک اپ فہرست</button></div><h3>محفوظ آن لائن بیک اپ</h3><div id="cloudBackupList" class="notice">آن لائن اکاؤنٹ میں لاگ اِن کرکے فہرست دیکھیں۔</div></section>
 <section id="security" class="panel hidden"><h2>PIN اور سکیورٹی</h2><p class="notice">PIN لاک ایپ کھلنے اور دوبارہ سامنے آنے پر کام کرے گا۔ PIN موبائل میں hash کی صورت محفوظ ہوگا۔ اگر فنگرپرنٹ کی سہولت فعال نہ ہو تو PIN استعمال کریں۔</p><div class="actions"><button onclick="changePin()">PIN تبدیل کریں</button><button class="secondary" onclick="enableBiometric()">فنگرپرنٹ فعال کریں</button><button class="light" onclick="testBiometric()">فنگرپرنٹ چیک کریں</button></div><p id="bioStatus" class="notice">فنگرپرنٹ کے لیے native Android biometric plugin انسٹال ہونا ضروری ہے۔</p></section>
 <section id="billPreview" class="panel hidden"><div class="no-print actions"><button onclick="shareBill(currentPreview)">WhatsApp پر شیئر کریں</button><button class="secondary" onclick="window.print()">پرنٹ / PDF</button><button class="secondary" onclick="show('records')">واپس</button></div><div id="previewContent"></div></section>
 </main>
@@ -42,7 +48,7 @@ function normPhone(s){return String(s||'').replace(/\D/g,'').replace(/^0/,'92')}
 function persist(){localStorage.setItem(KEY,JSON.stringify(bills));saveData();if(window.saveCloudData)window.saveCloudData(snapshot())}
 function saveData(){localStorage.setItem(DATA_KEY,JSON.stringify({customers,transactions,tombstones,updatedAt:Date.now()}))}
 function snapshot(){return {bills,customers,transactions,tombstones,updatedAt:Date.now()}}
-function show(id){['new','records','customers','receivables','backup','accountPanel','ledger','security','billPreview'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));if(id==='records')renderBills();if(id==='customers')renderCustomers();if(id==='receivables')renderReceivables();if(id==='ledger')renderLedger();window.scrollTo(0,0)}
+function show(id){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.getAttribute('onclick')===`show('${id}')`));['new','records','customers','receivables','backup','accountPanel','ledger','security','billPreview'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));if(id==='records')renderBills();if(id==='customers')renderCustomers();if(id==='receivables')renderReceivables();if(id==='ledger')renderLedger();window.scrollTo(0,0)}
 function calc(){let t=(Number(qty.value)||0)*(Number(rate.value)||0),r=Number(received.value)||0;total.value=t;balance.textContent=money(t-r)}
 function nextNo(){return bills.reduce((m,b)=>Math.max(m,Number(b.no)||0),0)+1}
 function resetForm(){editingId.value='';formTitle.textContent='نیا بل بنائیں';billNo.value=nextNo();billDate.value=today();customer.value='';phone.value='';detail.value='';qty.value=1;rate.value=0;received.value=0;calc()}
@@ -124,15 +130,65 @@ window.mergeCloudData=(cloud)=>{if(!cloud)return;let merge=(local,remote)=>{let 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import { getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,EmailAuthProvider,reauthenticateWithCredential } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
-import { getFirestore,doc,getDoc,setDoc,onSnapshot } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+import { getFirestore,doc,getDoc,setDoc,onSnapshot,collection,getDocs,query,orderBy,limit } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 const firebaseConfig={apiKey:'AIzaSyBcyYVWqej002sMWdho3A1qqmHofHvDVtI',authDomain:'abid-farooq-cnc-works-5a99c.firebaseapp.com',projectId:'abid-farooq-cnc-works-5a99c',storageBucket:'abid-farooq-cnc-works-5a99c.firebasestorage.app',messagingSenderId:'4095443218',appId:'1:4095443218:web:f931920c178f15a034b3cb'};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);let currentUser=null,syncing=false,stopWatch=null;const status=document.getElementById('syncStatus');function say(t){status.textContent=t}function localData(){let bills=[];try{bills=JSON.parse(localStorage.getItem('farooq_sons_cnc_bills_v1')||'[]')}catch{}let extra={};try{extra=JSON.parse(localStorage.getItem('farooq_sons_cnc_ledger_v2')||'{}')}catch{}return {...extra,bills}}
-async function uploadData(data){if(!currentUser||syncing||!navigator.onLine)return;try{await setDoc(doc(db,'users',currentUser.uid,'workshop','data'),{...data,updatedAt:Date.now()},{merge:true});say('آن لائن سنک مکمل ہوگیا: '+currentUser.email)}catch(e){say('سنک نہیں ہو سکا: '+e.message)}}window.saveCloudData=data=>{if(currentUser&&navigator.onLine)uploadData(data)};
+async function uploadData(data){if(!currentUser||syncing||!navigator.onLine)return;try{await setDoc(doc(db,'users',currentUser.uid,'workshop','data'),{...data,updatedAt:Date.now()},{merge:true});say('آن لائن سنک مکمل ہوگیا: '+currentUser.email)}catch(e){say('سنک نہیں ہو سکا: '+e.message)}}async function createCloudBackup(kind='manual'){
+ if(!currentUser){say('پہلے آن لائن اکاؤنٹ میں لاگ اِن کریں۔');return false}
+ if(!navigator.onLine){say('آن لائن بیک اپ کے لیے انٹرنیٹ ضروری ہے۔');return false}
+ try{
+  let data=localData();
+  let size=new TextEncoder().encode(JSON.stringify(data)).length;
+  if(size>900000){say('ڈیٹا ایک بیک اپ فائل کی حد سے بڑا ہے؛ بیک اپ نہیں بنایا گیا۔');return false}
+  let now=new Date();let day=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+  let id=kind==='auto'?'auto-'+day:'manual-'+Date.now();
+  let ref=doc(db,'users',currentUser.uid,'workshop','data','backups',id);
+  if(kind==='auto'&&(await getDoc(ref)).exists())return true;
+  await setDoc(ref,{createdAt:Date.now(),type:kind,data});
+  say(kind==='auto'?'آج کا خودکار بیک اپ محفوظ ہوگیا۔':'آن لائن بیک اپ محفوظ ہوگیا۔');
+  await window.loadCloudBackups();return true;
+ }catch(e){say('بیک اپ نہیں بن سکا: '+e.message);return false}
+}
+window.createCloudBackup=()=>createCloudBackup('manual');
+window.loadCloudBackups=async()=>{
+ let box=document.getElementById('cloudBackupList');
+ if(!currentUser){box.textContent='پہلے آن لائن اکاؤنٹ میں لاگ اِن کریں۔';return}
+ try{
+  let ref=collection(db,'users',currentUser.uid,'workshop','data','backups');
+  let result=await getDocs(query(ref,orderBy('createdAt','desc'),limit(30)));
+  box.replaceChildren();
+  if(result.empty){box.textContent='ابھی کوئی آن لائن بیک اپ موجود نہیں۔';return}
+  result.forEach(item=>{
+   let d=item.data(),line=document.createElement('div');
+   line.style.cssText='display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:9px;border-bottom:1px solid #ddd';
+   let label=document.createElement('span');
+   label.textContent=new Date(d.createdAt||0).toLocaleString()+' — '+(d.type==='auto'?'خودکار':'دستی');
+   let btn=document.createElement('button');
+   btn.textContent='بحال کریں';
+   btn.onclick=()=>window.restoreCloudBackup(item.id);
+   line.append(label,btn);box.append(line);
+  });
+ }catch(e){box.textContent='فہرست نہیں کھل سکی: '+e.message}
+};
+window.restoreCloudBackup=async id=>{
+ if(!currentUser)return say('پہلے لاگ اِن کریں۔');
+ if(!confirm('اس بیک اپ کا ریکارڈ موجودہ ریکارڈ کے ساتھ ملایا جائے گا۔ پہلے موجودہ ڈیٹا کا حفاظتی بیک اپ بنے گا۔ جاری رکھیں؟'))return;
+ try{
+  if(!await createCloudBackup('manual'))return say('حفاظتی بیک اپ نہیں بن سکا؛ بحالی روک دی گئی۔');
+  let ref=doc(db,'users',currentUser.uid,'workshop','data','backups',id);
+  let snap=await getDoc(ref);
+  if(!snap.exists()||!snap.data().data)throw Error('بیک اپ نہیں ملا۔');
+  window.mergeCloudData(snap.data().data);
+  await uploadData(localData());
+  say('بیک اپ کا ریکارڈ بحال ہوگیا۔');
+ }catch(e){say('بحالی ناکام: '+e.message)}
+};
+window.saveCloudData=data=>{if(currentUser&&navigator.onLine)uploadData(data)};
 window.firebaseRegister=async()=>{let email=authEmail.value.trim(),password=authPassword.value;if(!email||password.length<6){say('درست ای میل اور کم از کم 6 حروف کا پاس ورڈ درج کریں۔');return}try{await createUserWithEmailAndPassword(auth,email,password);say('اکاؤنٹ بن گیا۔')}catch(e){say('اکاؤنٹ نہیں بنا: '+e.message)}};
 window.firebaseLogin=async()=>{let email=authEmail.value.trim(),password=authPassword.value;if(!email||!password){say('ای میل اور پاس ورڈ درج کریں۔');return}try{await signInWithEmailAndPassword(auth,email,password)}catch(e){say('لاگ اِن نہیں ہوا: '+e.message)}};
 window.firebaseRecoverPin=async()=>{if(!currentUser)throw Error('پہلے آن لائن اکاؤنٹ میں لاگ اِن کریں۔');let password=prompt('اپنے ورکشاپ اکاؤنٹ کا پاس ورڈ درج کریں');if(password===null)throw Error('عمل منسوخ ہوگیا۔');await reauthenticateWithCredential(currentUser,EmailAuthProvider.credential(currentUser.email,password));let p=prompt('نیا 4 سے 8 ہندسوں کا PIN درج کریں');if(p===null||!/^\d{4,8}$/.test(p))throw Error('نیا PIN درست نہیں۔');await window.setPinForRecovery(p);alert('PIN محفوظ طریقے سے بحال ہوگیا۔');};
 window.firebaseLogout=async()=>{try{await signOut(auth);say('آپ لاگ آؤٹ ہوگئے۔ مقامی ریکارڈ محفوظ ہیں۔')}catch(e){say(e.message)}};window.firebaseSyncNow=async()=>{if(!currentUser)return say('پہلے اکاؤنٹ میں لاگ اِن کریں۔');await uploadData(localData())};
-onAuthStateChanged(auth,async user=>{currentUser=user;if(stopWatch){stopWatch();stopWatch=null}if(!user){say('لاگ اِن نہیں۔ آف لائن ریکارڈ اسی موبائل میں محفوظ ہیں۔');return}say('لاگ اِن ہوگیا: '+user.email+' — ڈیٹا لوڈ ہورہا ہے۔');let ref=doc(db,'users',user.uid,'workshop','data');try{let snap=await getDoc(ref);if(snap.exists()){syncing=true;window.mergeCloudData(snap.data());syncing=false;await uploadData(localData())}else await uploadData(localData());stopWatch=onSnapshot(ref,s=>{if(s.exists()&&!syncing){syncing=true;window.mergeCloudData(s.data());syncing=false;say('آن لائن سنک فعال ہے: '+user.email)}},e=>say('سنک کی خرابی: '+e.message))}catch(e){syncing=false;say('ڈیٹا لوڈ نہیں ہوا: '+e.message+' — Firestore Rules چیک کریں۔')}});window.addEventListener('online',()=>{if(currentUser)uploadData(localData())});
+onAuthStateChanged(auth,async user=>{currentUser=user;if(stopWatch){stopWatch();stopWatch=null}if(!user){say('لاگ اِن نہیں۔ آف لائن ریکارڈ اسی موبائل میں محفوظ ہیں۔');return}say('لاگ اِن ہوگیا: '+user.email+' — ڈیٹا لوڈ ہورہا ہے۔');let ref=doc(db,'users',user.uid,'workshop','data');try{let snap=await getDoc(ref);if(snap.exists()){syncing=true;window.mergeCloudData(snap.data());syncing=false;await uploadData(localData())}else await uploadData(localData());await createCloudBackup('auto');stopWatch=onSnapshot(ref,s=>{if(s.exists()&&!syncing){syncing=true;window.mergeCloudData(s.data());syncing=false;say('آن لائن سنک فعال ہے: '+user.email)}},e=>say('سنک کی خرابی: '+e.message))}catch(e){syncing=false;say('ڈیٹا لوڈ نہیں ہوا: '+e.message+' — Firestore Rules چیک کریں۔')}});window.addEventListener('online',()=>{if(currentUser){uploadData(localData());createCloudBackup('auto')}});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&currentUser&&navigator.onLine)createCloudBackup('auto')});
 </script>
 <script src="biometric.js"></script>
 </body></html>
