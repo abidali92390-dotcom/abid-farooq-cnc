@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>فاروق اینڈ سنز CNC مشین ورکس</title>
+<style>
+:root{--ink:#172b4d;--muted:#667085;--line:#e4e7ec;--green:#173b70;--gold:#d6a52a;--bg:#f4f6fb;--white:#fff;--red:#c0392b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Noto Nastaliq Urdu",Arial,sans-serif}
+header{background:#142f55;color:#fff;padding:18px 16px;text-align:center}header h1{font-size:25px;margin:0 0 5px}header p{margin:0;color:#f6df9b;font-size:13px}
+nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;background:#fff;padding:10px;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2}
+button,.btn{border:0;border-radius:9px;padding:10px 14px;background:var(--green);color:#fff;font-weight:700;cursor:pointer;font-size:14px}
+button.secondary{background:#e9eef7;color:#173b70}button.danger{background:#b93838}button.light{background:#fff;color:var(--green);border:1px solid var(--green)}
+main{max-width:1050px;margin:18px auto;padding:0 12px}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #17212b08}
+h2{font-size:20px;margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}.field input,.field textarea,.field select{width:100%;border:1px solid #ccd3da;border-radius:8px;padding:11px;font:inherit;font-size:15px;background:#fff}.field textarea{min-height:70px;resize:vertical}
+.full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.summary{display:flex;gap:12px;flex-wrap:wrap}.stat{flex:1;min-width:145px;background:#f1f7f5;padding:13px;border-radius:10px}.stat small{display:block;color:var(--muted)}.stat strong{font-size:21px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:10px;text-align:right;vertical-align:top}th{background:#f6f8f9}
+.tablewrap{overflow:auto}.muted{color:var(--muted)}.billhead{text-align:center;border-bottom:2px solid #174d40;padding-bottom:12px;margin-bottom:12px}.billhead h2{font-size:23px;margin:0}.billmeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0}.amounts{max-width:340px;margin-right:auto}.amounts div{display:flex;justify-content:space-between;padding:7px;border-bottom:1px solid var(--line)}.billfoot{text-align:center;border-top:1px dashed #aaa;padding-top:12px;margin-top:18px;color:#555}
+.hidden{display:none!important}.search{max-width:300px}.pill{display:inline-block;background:#e9f5f1;color:#12634f;border-radius:20px;padding:3px 9px;font-size:12px}
+.notice{font-size:13px;color:#596579;line-height:1.7}.empty{text-align:center;color:var(--muted);padding:24px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.full{grid-column:auto}header h1{font-size:21px}.actions button{flex:1}th,td{padding:8px}}
+@media print{body{background:#fff}header,nav,.no-print,.screen-only{display:none!important}main{margin:0;padding:0;max-width:none}.panel{border:0;box-shadow:none;padding:0}.print-only{display:block!important}#billPreview{display:block!important}.billhead h2{font-size:24px}}
+</style>
+</head>
+<body>
+<header><h1>فاروق اینڈ سنز CNC مشین ورکس</h1><p>بلنگ، کسٹمر حساب اور ورکشاپ ریکارڈ</p></header>
+<nav class="no-print">
+<button onclick="show('new')">نیا بل</button><button class="secondary" onclick="show('records')">پرانے بل</button>
+<button class="secondary" onclick="show('customers')">کسٹمرز</button><button class="secondary" onclick="show('backup')">بیک اپ / بحالی</button><button class="secondary" onclick="show('accountPanel')">آن لائن اکاؤنٹ / سنک</button>
+</nav>
+<main>
+<section class="panel hidden" id="accountPanel">
+<h2>آن لائن اکاؤنٹ اور ڈیٹا سنک</h2>
+<p class="notice" id="syncStatus">فی الحال ریکارڈ اس موبائل میں محفوظ ہوگا۔ آن لائن سنک کے لیے اپنے اکاؤنٹ سے لاگ اِن کریں۔</p>
+<div class="grid">
+<div class="field"><label>ای میل</label><input id="authEmail" type="email" autocomplete="username" placeholder="آپ کی ای میل"></div>
+<div class="field"><label>پاس ورڈ</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="کم از کم 6 حروف"></div>
+</div>
+<div class="actions"><button onclick="registerAccount()">نیا اکاؤنٹ بنائیں</button><button class="secondary" onclick="loginAccount()">لاگ اِن</button><button class="light" onclick="logoutAccount()">لاگ آؤٹ</button><button class="secondary" onclick="syncNow()">ابھی سنک کریں</button></div>
+<p class="notice">اپنا ای میل اور پاس ورڈ کسی کے ساتھ شیئر نہ کریں۔ آف لائن بنائے گئے بل اسی ڈیوائس میں رہیں گے اور لاگ اِن ہونے پر سنک کیے جائیں گے۔</p>
+</section>
+<section id="new" class="panel">
+<h2 id="formTitle">نیا بل بنائیں</h2>
+<input type="hidden" id="editingId">
+<div class="grid">
+<div class="field"><label>بل نمبر</label><input id="billNo" readonly></div>
+<div class="field"><label>تاریخ</label><input id="billDate" type="date"></div>
+<div class="field"><label>کسٹمر کا نام</label><input id="customer" placeholder="کسٹمر کا نام"></div>
+<div class="field"><label>موبائل نمبر (WhatsApp)</label><input id="phone" inputmode="tel" placeholder="03xxxxxxxxx"></div>
+<div class="field full"><label>کام / ڈیزائن کی تفصیل</label><textarea id="detail" placeholder="مثلاً دروازے کا CNC ڈیزائن، گلکاری وغیرہ"></textarea></div>
+<div class="field"><label>تعداد</label><input id="qty" type="number" min="0" step="0.01" value="1" oninput="calc()"></div>
+<div class="field"><label>فی عدد قیمت (روپے)</label><input id="rate" type="number" min="0" step="0.01" value="0" oninput="calc()"></div>
+<div class="field"><label>کل رقم (روپے)</label><input id="total" readonly></div>
+<div class="field"><label>وصول شدہ رقم (روپے)</label><input id="received" type="number" min="0" step="0.01" value="0" oninput="calc()"></div>
+</div>
+<p><strong>بقایا رقم: <span id="balance">0</span> روپے</strong></p>
+<div class="actions"><button onclick="saveBill()">بل محفوظ کریں</button><button class="secondary" onclick="resetForm()">نیا / صاف کریں</button></div>
+<p class="notice">بل محفوظ ہونے کے بعد آپ اسے پرانے بلوں میں دیکھ، تبدیل، حذف یا WhatsApp پر دوبارہ شیئر کر سکتے ہیں۔</p>
+</section>
+
+<section id="records" class="panel hidden">
+<h2>پرانے بلوں کا ریکارڈ</h2>
+<div class="field"><label>بل نمبر، کسٹمر یا تاریخ سے تلاش کریں</label><input id="searchBills" class="search" oninput="renderBills()" placeholder="تلاش کریں..."></div>
+<div class="tablewrap"><table><thead><tr><th>بل نمبر</th><th>تاریخ</th><th>کسٹمر</th><th>کل رقم</th><th>بقایا</th><th>اختیارات</th></tr></thead><tbody id="billRows"></tbody></table></div>
+<div id="noBills" class="empty hidden">ابھی کوئی بل محفوظ نہیں۔</div>
+</section>
+
+<section id="customers" class="panel hidden">
+<h2>کسٹمرز کا حساب</h2>
+<div class="summary"><div class="stat"><small>کل بل</small><strong id="countBills">0</strong></div><div class="stat"><small>کل کاروباری رقم</small><strong id="sumTotal">0</strong></div><div class="stat"><small>کل وصول شدہ</small><strong id="sumReceived">0</strong></div><div class="stat"><small>کل بقایا</small><strong id="sumBalance">0</strong></div></div>
+<div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>کسٹمر</th><th>موبائل</th><th>بلوں کی تعداد</th><th>کل رقم</th><th>وصول</th><th>بقایا</th></tr></thead><tbody id="customerRows"></tbody></table></div>
+</section>
+
+<section id="backup" class="panel hidden">
+<h2>بیک اپ اور بحالی</h2>
+<p class="notice">Export سے تمام بل ایک JSON فائل میں محفوظ ہوں گے۔ نئے موبائل یا براؤزر میں اسی فائل کو Import کر کے ریکارڈ واپس لایا جا سکتا ہے۔ بیک اپ فائل کسی محفوظ جگہ ضرور رکھیں۔</p>
+<div class="actions"><button onclick="exportData()">تمام ریکارڈ Export کریں</button><label class="btn light" for="importFile">بیک اپ Import کریں</label><input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)"></div>
+<p class="notice">Import کے وقت موجودہ ریکارڈ کے ساتھ نئے بل شامل ہوں گے۔ ایک جیسے بل ID دوبارہ شامل نہیں ہوں گے۔</p>
+</section>
+
+<section id="billPreview" class="panel hidden">
+<div class="no-print actions"><button onclick="shareBill(currentPreview)">WhatsApp پر شیئر کریں</button><button class="secondary" onclick="window.print()">پرنٹ / PDF</button><button class="secondary" onclick="show('records')">واپس</button></div>
+<div id="previewContent"></div>
+</section>
+</main>
+<script>
+const KEY='farooq_sons_cnc_bills_v1';
+let bills=load(), currentPreview=null;
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}}
+function persist(){localStorage.setItem(KEY,JSON.stringify(bills));if(window.saveCloudBills)window.saveCloudBills(bills);}
+function money(n){return Number(n||0).toLocaleString('en-PK',{maximumFractionDigits:2})}
+function today(){return new Date().toISOString().slice(0,10)}
+function nextNo(){return bills.reduce((m,b)=>Math.max(m,Number(b.no)||0),0)+1}
+function show(id){['new','records','customers','backup','billPreview','accountPanel'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));if(id==='records')renderBills();if(id==='customers')renderCustomers();window.scrollTo(0,0)}
+function calc(){let t=(Number(qty.value)||0)*(Number(rate.value)||0),r=Number(received.value)||0;total.value=t;balance.textContent=money(Math.max(0,t-r))}
+function resetForm(){editingId.value='';formTitle.textContent='نیا بل بنائیں';billNo.value=nextNo();billDate.value=today();customer.value='';phone.value='';detail.value='';qty.value=1;rate.value=0;received.value=0;calc()}
+function saveBill(){
+ let q=Number(qty.value)||0,rt=Number(rate.value)||0,t=q*rt,r=Number(received.value)||0;
+ if(!customer.value.trim()){alert('کسٹمر کا نام درج کریں۔');return}
+ if(!detail.value.trim()){alert('کام کی تفصیل درج کریں۔');return}
+ if(r>t){if(!confirm('وصول شدہ رقم کل رقم سے زیادہ ہے۔ کیا پھر بھی محفوظ کریں؟'))return}
+ let id=editingId.value||('b'+Date.now());
+ let old=bills.find(b=>b.id===id);
+ let b={id,no:Number(billNo.value)||nextNo(),date:billDate.value||today(),customer:customer.value.trim(),phone:phone.value.trim(),detail:detail.value.trim(),qty:q,rate:rt,total:t,received:r,balance:Math.max(0,t-r),created:old?.created||Date.now(),updated:Date.now()};
+ if(old)bills=bills.map(x=>x.id===id?b:x);else bills.push(b);
+ persist();alert(old?'بل تبدیل کر دیا گیا۔':'بل محفوظ ہو گیا۔');resetForm();renderBills();show('records');
+}
+function renderBills(){
+ let s=(document.getElementById('searchBills').value||'').toLowerCase();
+ let arr=[...bills].sort((a,b)=>b.no-a.no).filter(b=>[b.no,b.date,b.customer,b.phone].join(' ').toLowerCase().includes(s));
+ billRows.innerHTML=arr.map(b=>`<tr><td>#${b.no}</td><td>${esc(b.date)}</td><td>${esc(b.customer)}</td><td>${money(b.total)}</td><td>${money(b.balance)}</td><td><div class="actions"><button class="secondary" onclick="previewBill('${b.id}')">دیکھیں</button><button class="secondary" onclick="editBill('${b.id}')">تبدیل</button><button onclick="shareBill('${b.id}')">WhatsApp</button><button class="danger" onclick="deleteBill('${b.id}')">حذف</button></div></td></tr>`).join('');
+ noBills.classList.toggle('hidden',arr.length!==0);
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function editBill(id){let b=bills.find(x=>x.id===id);if(!b)return;show('new');editingId.value=b.id;formTitle.textContent='بل میں تبدیلی';billNo.value=b.no;billDate.value=b.date;customer.value=b.customer;phone.value=b.phone;detail.value=b.detail;qty.value=b.qty;rate.value=b.rate;received.value=b.received;calc()}
+function deleteBill(id){let b=bills.find(x=>x.id===id);if(!b)return;if(confirm(`بل نمبر ${b.no} حذف کر دیں؟ یہ عمل واپس نہیں ہو سکے گا۔`)){bills=bills.filter(x=>x.id!==id);persist();renderBills();}}
+function billText(b){return `فاروق اینڈ سنز CNC مشین ورکس\nبل نمبر: ${b.no}\nتاریخ: ${b.date}\nکسٹمر: ${b.customer}\nموبائل: ${b.phone||'-'}\nکام کی تفصیل: ${b.detail}\nتعداد: ${b.qty}\nفی عدد قیمت: Rs ${money(b.rate)}\nکل رقم: Rs ${money(b.total)}\nوصول شدہ: Rs ${money(b.received)}\nبقایا: Rs ${money(b.balance)}\nشکریہ`}
+function shareBill(id){let b=bills.find(x=>x.id===id);if(!b)return;let p=(b.phone||'').replace(/\D/g,'');if(p.startsWith('0'))p='92'+p.slice(1);let url='https://wa.me/'+p+(p?'?':'?')+'text='+encodeURIComponent(billText(b));window.open(url,'_blank')}
+function previewBill(id){let b=bills.find(x=>x.id===id);if(!b)return;currentPreview=id;previewContent.innerHTML=`<div class="billhead"><h2>فاروق اینڈ سنز</h2><div style="font-size:20px;font-weight:bold">CNC مشین ورکس</div><div class="muted">بل / رسید</div></div><div class="billmeta"><div><b>کسٹمر:</b> ${esc(b.customer)}<br><b>موبائل:</b> ${esc(b.phone||'—')}</div><div><b>بل نمبر:</b> ${b.no}<br><b>تاریخ:</b> ${esc(b.date)}</div></div><table><thead><tr><th>کام کی تفصیل</th><th>تعداد</th><th>فی عدد قیمت</th><th>رقم</th></tr></thead><tbody><tr><td>${esc(b.detail)}</td><td>${b.qty}</td><td>${money(b.rate)}</td><td>${money(b.total)}</td></tr></tbody></table><div class="amounts"><div><b>کل رقم</b><b>Rs ${money(b.total)}</b></div><div><span>وصول شدہ رقم</span><b>Rs ${money(b.received)}</b></div><div><b>بقایا رقم</b><b>Rs ${money(b.balance)}</b></div></div><div class="billfoot">آپ کے اعتماد کا شکریہ<br><br>دستخط: __________________</div>`;show('billPreview')}
+function renderCustomers(){
+ let map={};bills.forEach(b=>{let k=b.customer+'|'+b.phone;if(!map[k])map[k]={name:b.customer,phone:b.phone,count:0,total:0,received:0,balance:0};let x=map[k];x.count++;x.total+=b.total;x.received+=b.received;x.balance+=b.balance});
+ let a=Object.values(map);customerRows.innerHTML=a.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.phone||'—')}</td><td>${x.count}</td><td>${money(x.total)}</td><td>${money(x.received)}</td><td>${money(x.balance)}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">ابھی کسٹمر ریکارڈ موجود نہیں۔</td></tr>';
+ countBills.textContent=bills.length;sumTotal.textContent=money(bills.reduce((s,b)=>s+b.total,0));sumReceived.textContent=money(bills.reduce((s,b)=>s+b.received,0));sumBalance.textContent=money(bills.reduce((s,b)=>s+b.balance,0));
+}
+function exportData(){let data={app:'Farooq Sons CNC Workshop',version:1,exportedAt:new Date().toISOString(),bills};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='farooq-cnc-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);let incoming=Array.isArray(d)?d:d.bills;if(!Array.isArray(incoming))throw Error('invalid');let ids=new Set(bills.map(b=>b.id));let add=incoming.filter(b=>b&&b.id&&!ids.has(b.id));if(confirm(`${add.length} نئے بل درآمد کیے جائیں؟ موجودہ بل محفوظ رہیں گے۔`)){bills=[...bills,...add];persist();alert('بیک اپ بحال ہو گیا۔');renderBills();renderCustomers()}}catch(err){alert('یہ درست بیک اپ فائل نہیں ہے۔')}e.target.value=''};r.readAsText(f)}
+resetForm();renderBills();
+window.registerAccount=()=>window.firebaseRegister?.();
+window.loginAccount=()=>window.firebaseLogin?.();
+window.logoutAccount=()=>window.firebaseLogout?.();
+window.syncNow=()=>window.firebaseSyncNow?.();
+window.mergeCloudBills=(cloud)=>{const byId=new Map(bills.map(b=>[b.id,b]));(cloud||[]).forEach(b=>{if(b&&b.id&&!byId.has(b.id))byId.set(b.id,b)});bills=Array.from(byId.values()).sort((a,b)=>a.no-b.no);localStorage.setItem(KEY,JSON.stringify(bills));renderBills();renderCustomers();};
+</script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+const firebaseConfig={apiKey:'AIzaSyBcyYVWqej002sMWdho3A1qqmHofHvDVtI',authDomain:'abid-farooq-cnc-works-5a99c.firebaseapp.com',projectId:'abid-farooq-cnc-works-5a99c',storageBucket:'abid-farooq-cnc-works-5a99c.firebasestorage.app',messagingSenderId:'4095443218',appId:'1:4095443218:web:f931920c178f15a034b3cb'};
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+let currentUser=null, syncing=false, stopWatch=null;
+const status=document.getElementById('syncStatus');
+function say(t){status.textContent=t}
+function localBills(){try{return JSON.parse(localStorage.getItem('farooq_sons_cnc_bills_v1')||'[]')}catch{return []}}
+async function uploadBills(list){if(!currentUser||syncing)return;try{await setDoc(doc(db,'users',currentUser.uid,'workshop','data'),{bills:list,updatedAt:Date.now()},{merge:true});say('آن لائن سنک مکمل ہوگیا۔ اکاؤنٹ: '+currentUser.email)}catch(e){say('سنک نہیں ہو سکا: '+e.message+' — انٹرنیٹ اور Firestore Rules چیک کریں۔')}}
+window.saveCloudBills=(list)=>{if(currentUser&&navigator.onLine)uploadBills(list)};
+window.firebaseRegister=async()=>{const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;if(!email||password.length<6){say('درست ای میل اور کم از کم 6 حروف کا پاس ورڈ درج کریں۔');return}try{await createUserWithEmailAndPassword(auth,email,password);say('اکاؤنٹ بن گیا۔ ڈیٹا سنک ہو رہا ہے۔')}catch(e){say('اکاؤنٹ نہیں بنا: '+e.message)}};
+window.firebaseLogin=async()=>{const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;if(!email||!password){say('ای میل اور پاس ورڈ درج کریں۔');return}try{await signInWithEmailAndPassword(auth,email,password)}catch(e){say('لاگ اِن نہیں ہوا: '+e.message)}};
+window.firebaseLogout=async()=>{try{await signOut(auth);say('آپ لاگ آؤٹ ہو گئے۔ مقامی بل اسی موبائل میں محفوظ ہیں۔')}catch(e){say(e.message)}};
+window.firebaseSyncNow=async()=>{if(!currentUser){say('پہلے اپنے اکاؤنٹ میں لاگ اِن کریں۔');return}await uploadBills(localBills())};
+onAuthStateChanged(auth,async user=>{currentUser=user;if(stopWatch){stopWatch();stopWatch=null}if(!user){say('لاگ اِن نہیں ہے۔ بل اس موبائل میں آف لائن محفوظ رہیں گے۔');return}say('لاگ اِن ہوگیا: '+user.email+' — ریکارڈ لوڈ ہو رہا ہے۔');const ref=doc(db,'users',user.uid,'workshop','data');try{const snap=await getDoc(ref);if(snap.exists()){syncing=true;window.mergeCloudBills(snap.data().bills||[]);syncing=false;await uploadBills(localBills())}else{await uploadBills(localBills())}stopWatch=onSnapshot(ref,s=>{if(s.exists()&&!syncing){const cloud=s.data().bills||[];const local=localBills();const ids=new Set(local.map(b=>b.id));const merged=[...local,...cloud.filter(b=>b&&b.id&&!ids.has(b.id))];syncing=true;window.mergeCloudBills(merged);syncing=false;say('آن لائن سنک فعال ہے: '+user.email)}},e=>say('سنک کی خرابی: '+e.message));}catch(e){syncing=false;say('ڈیٹا لوڈ نہیں ہوا: '+e.message+' — Firestore Rules چیک کریں۔')}});
+window.addEventListener('online',()=>{if(currentUser)uploadBills(localBills())});
+</script>
+</body></html>

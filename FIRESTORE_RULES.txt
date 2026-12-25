@@ -1,0 +1,12 @@
+Firebase Console > Firestore Database > Rules میں یہ rules publish کریں:
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/workshop/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
+
+یہ ہر لاگ اِن صارف کو صرف اپنے UID کے تحت محفوظ ڈیٹا تک رسائی دیتا ہے۔
