@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Signed Android APK
 
 on:
   workflow_dispatch:
@@ -35,17 +35,41 @@ jobs:
       - name: Install Android SDK packages
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
+      - name: Prepare permanent signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -e
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "Missing keystore secret"; exit 1; }
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "Missing password secret"; exit 1; }
+          KEY_PATH="$RUNNER_TEMP/abid-farooq-release.p12"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEY_PATH"
+          chmod 600 "$KEY_PATH"
+          echo "ANDROID_KEYSTORE_PATH=$KEY_PATH" >> "$GITHUB_ENV"
+          echo "ANDROID_KEY_ALIAS=abidfarooq" >> "$GITHUB_ENV"
+
       - name: Sync Capacitor
         run: npx cap sync android
 
-      - name: Build APK
+      - name: Build signed Release APK
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           chmod +x android/gradlew
           cd android
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
-      - name: Upload APK
+      - name: Verify APK signature
+        run: |
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          test -f "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | tee /tmp/apk-cert.txt
+          grep -qi "1a89dfa65f253fcea75c2c5435b031cc492dfcbd5f6250dc2cefc5cece6b91ba" /tmp/apk-cert.txt
+
+      - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: abid-farooq-cnc-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: abid-farooq-cnc-release-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error

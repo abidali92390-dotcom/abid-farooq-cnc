@@ -1,1 +1,5 @@
 node_modules/
+*.p12
+*.jks
+*.keystore
+release-key.*
