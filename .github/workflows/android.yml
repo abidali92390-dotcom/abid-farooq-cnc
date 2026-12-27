@@ -29,7 +29,7 @@ jobs:
         with:
           packages: 'platform-tools'
       - name: Install Android SDK packages
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+        run: sdkmanager "platforms;android-37.0" "build-tools;37.0.0"
       - name: Prepare permanent signing key
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -56,7 +56,7 @@ jobs:
         run: |
           APK="android/app/build/outputs/apk/release/app-release.apk"
           test -f "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | tee /tmp/apk-cert.txt
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$APK" | tee /tmp/apk-cert.txt
           grep -qi "1a89dfa65f253fcea75c2c5435b031cc492dfcbd5f6250dc2cefc5cece6b91ba" /tmp/apk-cert.txt
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
