@@ -354,11 +354,11 @@ async function shareFileBlob(blob,fileName,mimeType,title,textValue){
     let uri=saved&&saved.uri;
     if(!uri&&fs.getUri){const result=await fs.getUri({path:uniqueName,directory:dir.Cache});uri=result&&result.uri}
     if(!uri) throw Error('فائل محفوظ ہوگئی لیکن Android شیئر URI نہیں ملا۔');
-    return await sh.share({title,text:textValue,files:[uri],dialogTitle:'فائل شیئر کریں'});
+    const payload={title,files:[uri],dialogTitle:'فائل شیئر کریں'};if(textValue)payload.text=textValue;return await sh.share(payload);
   }
   if(navigator.share&&navigator.canShare){
     const file=new File([blob],fileName,{type:mimeType});
-    if(navigator.canShare({files:[file]})) return await navigator.share({files:[file],title,text:textValue});
+    if(navigator.canShare({files:[file]})){const payload={files:[file],title};if(textValue)payload.text=textValue;return await navigator.share(payload);}
   }
   throw Error('Android فائل شیئر دستیاب نہیں۔ فائل کو ٹیکسٹ یا عام ڈاؤن لوڈ کے متبادل کے طور پر نہیں بھیجا گیا۔');
 }
@@ -367,7 +367,7 @@ async function sharePng(blob,fileName,title,textValue){
   return shareFileBlob(blob,fileName,'image/png',title,textValue);
 }
 
-async function createInvoicePng(b){let items=billItemsFrom(b),scale=2,w=1000,rowH=66,top=360,h=top+items.length*rowH+360,canvas=document.createElement('canvas');canvas.width=w*scale;canvas.height=h*scale;let c=canvas.getContext('2d');if(!c)throw Error('Canvas دستیاب نہیں۔');c.scale(scale,scale);c.fillStyle='#fff';c.fillRect(0,0,w,h);c.strokeStyle='#173f7a';c.lineWidth=3;c.strokeRect(22,22,w-44,h-44);c.direction='rtl';c.textAlign='center';c.fillStyle='#173f7a';c.font='bold 46px Tahoma,Arial';c.fillText('فاروق اینڈ سنز',w/2,78);c.font='bold 36px Tahoma,Arial';c.fillText('CNC مشین ورکس',w/2,126);c.font='bold 25px Tahoma,Arial';c.fillText('بل / رسید',w/2,166);c.strokeStyle='#173f7a';c.lineWidth=4;c.beginPath();c.moveTo(48,190);c.lineTo(w-48,190);c.stroke();c.fillStyle='#173f7a';c.fillRect(45,207,w-90,48);c.fillStyle='#fff';c.font='bold 23px Tahoma,Arial';c.fillText('معیار، اعتماد اور جدید ٹیکنالوجی',w/2,239);c.fillStyle='#bd3030';c.font='bold 24px Tahoma,Arial';c.textAlign='right';c.fillText('کسٹمر کا نام: '+(b.customer||''),w-60,305);c.fillText('موبائل نمبر: '+(b.phone||'—'),w-60,345);c.textAlign='left';c.fillText('بل نمبر: '+b.no,60,305);c.fillText('تاریخ: '+b.date,60,345);let y=top,cols=[45,165,365,770,955];c.fillStyle='#e8f0fc';c.fillRect(45,y,w-90,rowH);c.strokeStyle='#173f7a';c.lineWidth=2;c.strokeRect(45,y,w-90,rowH);for(let j=1;j<4;j++){c.beginPath();c.moveTo(cols[j],y);c.lineTo(cols[j],y+rowH);c.stroke()}c.fillStyle='#173f7a';c.font='bold 23px Tahoma,Arial';c.textAlign='center';['رقم (روپے)','ریٹ (روپے)','تفصیل / ڈیزائن','تعداد'].forEach((v,i)=>c.fillText(v,(cols[i]+cols[i+1])/2,y+42));y+=rowH;items.forEach(x=>{c.strokeStyle='#9bbbe8';c.strokeRect(45,y,w-90,rowH);for(let j=1;j<4;j++){c.beginPath();c.moveTo(cols[j],y);c.lineTo(cols[j],y+rowH);c.stroke()}c.fillStyle='#bd3030';c.font='bold 22px Tahoma,Arial';c.textAlign='center';c.fillText(money(x.amount),(cols[0]+cols[1])/2,y+42);c.fillText(money(x.rate),(cols[1]+cols[2])/2,y+42);c.textAlign='right';c.fillText(x.detail,cols[3]-12,y+42,cols[3]-cols[2]-24);c.textAlign='center';c.fillText(money(x.qty),(cols[3]+cols[4])/2,y+42);y+=rowH});y+=34;c.textAlign='right';c.font='bold 27px Tahoma,Arial';[['کل رقم:',b.total],['وصول شدہ رقم:',b.received],['بقایا رقم:',Number(b.total)-Number(b.received)]].forEach((v,i)=>{c.fillStyle='#173f7a';c.fillText(v[0],w-75,y+i*52);c.textAlign='left';c.fillStyle='#bd3030';c.fillText(money(v[1])+' روپے',590,y+i*52);c.textAlign='right'});let footer=h-100;c.strokeStyle='#9bbbe8';c.beginPath();c.moveTo(48,footer);c.lineTo(w-48,footer);c.stroke();c.fillStyle='#173f7a';c.font='bold 22px Tahoma,Arial';c.textAlign='right';c.fillText('دستخط: __________________',w-60,h-55);c.textAlign='center';c.fillText('آپ کے تعاون کا شکریہ!',w/2,h-55);return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG بنانے میں مسئلہ آیا۔')),'image/png'))}
+async function createInvoicePng(b){let items=billItemsFrom(b),scale=2,w=1000,rowH=66,top=360,h=top+items.length*rowH+450,canvas=document.createElement('canvas');canvas.width=w*scale;canvas.height=h*scale;let c=canvas.getContext('2d');if(!c)throw Error('Canvas دستیاب نہیں۔');c.scale(scale,scale);c.fillStyle='#fff';c.fillRect(0,0,w,h);c.strokeStyle='#173f7a';c.lineWidth=3;c.strokeRect(22,22,w-44,h-44);c.direction='rtl';c.textAlign='center';c.fillStyle='#173f7a';c.font='bold 46px Tahoma,Arial';c.fillText('فاروق اینڈ سنز',w/2,78);c.font='bold 36px Tahoma,Arial';c.fillText('CNC مشین ورکس',w/2,126);c.font='bold 25px Tahoma,Arial';c.fillText('بل / رسید',w/2,166);c.strokeStyle='#173f7a';c.lineWidth=4;c.beginPath();c.moveTo(48,190);c.lineTo(w-48,190);c.stroke();c.fillStyle='#173f7a';c.fillRect(45,207,w-90,48);c.fillStyle='#fff';c.font='bold 23px Tahoma,Arial';c.fillText('معیار، اعتماد اور جدید ٹیکنالوجی',w/2,239);c.fillStyle='#bd3030';c.font='bold 24px Tahoma,Arial';c.textAlign='right';c.fillText('کسٹمر کا نام: '+(b.customer||''),w-60,305);c.fillText('موبائل نمبر: '+(b.phone||'—'),w-60,345);c.textAlign='left';c.fillText('بل نمبر: '+b.no,60,305);c.fillText('تاریخ: '+b.date,60,345);let y=top,cols=[45,165,365,770,955];c.fillStyle='#e8f0fc';c.fillRect(45,y,w-90,rowH);c.strokeStyle='#173f7a';c.lineWidth=2;c.strokeRect(45,y,w-90,rowH);for(let j=1;j<4;j++){c.beginPath();c.moveTo(cols[j],y);c.lineTo(cols[j],y+rowH);c.stroke()}c.fillStyle='#173f7a';c.font='bold 23px Tahoma,Arial';c.textAlign='center';['رقم (روپے)','ریٹ (روپے)','تفصیل / ڈیزائن','تعداد'].forEach((v,i)=>c.fillText(v,(cols[i]+cols[i+1])/2,y+42));y+=rowH;items.forEach(x=>{c.strokeStyle='#9bbbe8';c.strokeRect(45,y,w-90,rowH);for(let j=1;j<4;j++){c.beginPath();c.moveTo(cols[j],y);c.lineTo(cols[j],y+rowH);c.stroke()}c.fillStyle='#bd3030';c.font='bold 22px Tahoma,Arial';c.textAlign='center';c.fillText(money(x.amount),(cols[0]+cols[1])/2,y+42);c.fillText(money(x.rate),(cols[1]+cols[2])/2,y+42);c.textAlign='right';c.fillText(x.detail,cols[3]-12,y+42,cols[3]-cols[2]-24);c.textAlign='center';c.fillText(money(x.qty),(cols[3]+cols[4])/2,y+42);y+=rowH});y+=34;c.textAlign='right';c.font='bold 27px Tahoma,Arial';[['کل رقم:',b.total],['وصول شدہ رقم:',b.received],['بقایا رقم:',Number(b.total)-Number(b.received)]].forEach((v,i)=>{c.fillStyle='#173f7a';c.fillText(v[0],w-75,y+i*52);c.textAlign='left';c.fillStyle='#bd3030';c.fillText(money(v[1])+' روپے',590,y+i*52);c.textAlign='right'});let footer=h-170;c.strokeStyle='#9bbbe8';c.beginPath();c.moveTo(48,footer);c.lineTo(w-48,footer);c.stroke();c.fillStyle='#173f7a';c.font='bold 22px Tahoma,Arial';c.textAlign='right';c.fillText('دستخط: __________________',w-60,h-120);c.textAlign='center';c.fillText('آپ کے تعاون کا شکریہ!',w/2,h-120);c.fillStyle='#159447';c.beginPath();c.arc(105,h-55,23,0,Math.PI*2);c.fill();c.fillStyle='#fff';c.font='bold 25px Arial';c.textAlign='center';c.fillText('E',105,h-47);c.fillStyle='#173f7a';c.font='bold 21px Tahoma,Arial';c.textAlign='left';c.fillText('Easypaisa: 03105792390',145,h-62);c.textAlign='right';c.fillText('اکاؤنٹ ہولڈر: عابد علی',w-60,h-25);return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG بنانے میں مسئلہ آیا۔')),'image/png'))}
 
 function renderReceivables(){
  migrateBills();
@@ -375,63 +375,118 @@ function renderReceivables(){
  let el=document.getElementById('receivableRows');
  el.innerHTML=list.map(x=>'<div class="customer-card"><h3>'+esc(x.c.name)+'</h3><div class="muted">'+esc(x.c.phone||'موبائل درج نہیں')+'</div><p class="positive">بقایا: Rs '+money(x.bal)+'</p><div class="actions"><button onclick="openLedger(\''+x.c.id+'\')">مکمل کھاتہ کھولیں</button><button class="secondary" onclick="activeCustomerId=\''+x.c.id+'\';shareReceivableReminder()">WhatsApp یاددہانی</button></div></div>').join('')||'<div class="empty">اس وقت کسی کسٹمر سے رقم وصول کرنا باقی نہیں۔</div>';
 }
+
 function buildReceivableReminder(customer){
   const bal=netBalance(customer.id);
   const jobs=bills.filter(b=>b.customerId===customer.id).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||Number(a.no)-Number(b.no));
   let reductions=transactions.filter(t=>t.customerId===customer.id&&t.type!=='charge').reduce((n,t)=>n+Math.max(0,Number(t.amount)||0),0);
-  const lines=[];let i=1;
+  const rows=[];let i=1;
   for(const bill of jobs){
     for(const item of billItemsFrom(bill)){
       const gross=Math.max(0,Number(item.amount)||0);
       const applied=Math.min(gross,reductions);reductions-=applied;
       const left=Math.max(0,gross-applied);
       if(left>0){
-        const detail=String(item.detail||bill.detail||'CNC کام').trim();
-        lines.push(i+'۔ '+detail+' — '+money(left)+' روپے — '+(bill.date||'تاریخ درج نہیں'));i++;
+        rows.push({number:i++,detail:String(item.detail||bill.detail||'CNC کام').trim(),date:bill.date||'—',amount:left});
       }
     }
   }
-  if(!lines.length&&bal>0) lines.push('کھاتے کا بقایا — '+money(bal)+' روپے — تاریخ درج نہیں');
-  const message='السلام علیکم!\n\nمحترم کسٹمر، آپ کے ذمہ درج ذیل رقم بقایا ہے:\n\n'+lines.join('\n\n')+
-    '\n\nکل بقایا رقم: '+money(bal)+' روپے\n\nبراہِ کرم اپنی سہولت کے مطابق بقایا رقم درج ذیل ایزی پیسہ اکاؤنٹ میں جمع کروا دیں:\n\nایزی پیسہ اکاؤنٹ نمبر: 03105792390\n\nاکاؤنٹ ہولڈر: عابد علی\n\nرقم جمع کروانے کے بعد مہربانی فرما کر ادائیگی کا اسکرین شاٹ واٹس ایپ پر شیئر کر دیں۔\n\nآپ کے تعاون کا بہت شکریہ!\n\nفاروق اینڈ سنز CNC مشین ورکس';
-  return {balance:bal,lines,message};
+  if(!rows.length&&bal>0) rows.push({number:1,detail:'کھاتے کا بقایا',date:'—',amount:bal});
+  return {balance:bal,rows};
 }
+
+
+
+
 async function shareReceivableReminder(){
   const customer=customers.find(x=>x.id===activeCustomerId);if(!customer)return;
   const reminder=buildReceivableReminder(customer);
   if(reminder.balance<=0){alert('اس کسٹمر کے ذمے کوئی بقایا رقم نہیں۔');return}
   try{
-    const blob=await createReminderPng(customer,reminder.message);
-    await sharePng(blob,'Farooq-Sons-Payment-Reminder.png','بقایا رقم کی یاددہانی',customer.name+' — بقایا '+money(reminder.balance)+' روپے');
+    const blob=await createReminderPng(customer,reminder);
+    await sharePng(blob,'Farooq-Sons-Payment-Reminder.png','بقایا رقم کی یاددہانی');
   }catch(e){console.error('Reminder PNG share failed:',e);alert('یاددہانی کی PNG تیار یا شیئر نہیں ہو سکی: '+(e.message||'نامعلوم مسئلہ'))}
 }
-async function createReminderPng(customer,message){
-  const w=1000,scale=2,lineH=48,wrapChars=47;
+
+
+
+
+async function createReminderPng(customer,reminder){
+  const w=1000,scale=2,cols=[45,165,365,770,955];
+  const rows=reminder.rows||[];
   function wrap(value,max){
-    const words=String(value).split(/\s+/),out=[];let line='';
-    for(const word of words){const test=line?line+' '+word:word;if(test.length>max&&line){out.push(line);line=word}else line=test}
-    if(line)out.push(line);return out;
+    const words=String(value||'').split(/\s+/),out=[];let line='';
+    for(const word of words){
+      const test=line?line+' '+word:word;
+      if(test.length>max&&line){out.push(line);line=word}else line=test;
+    }
+    if(line)out.push(line);
+    return out.length?out:[''];
   }
-  const body=[];
-  for(const raw of String(message||'').split('\n')){if(!raw.trim()){body.push('');continue}body.push(...wrap(raw,wrapChars))}
-  const bodyHeight=body.reduce((n,line)=>n+(line?lineH:24),0),h=300+bodyHeight+95;
-  const canvas=document.createElement('canvas');canvas.width=w*scale;canvas.height=h*scale;
+  const prepared=rows.map(x=>({...x,wrapped:wrap(x.detail,27)}));
+  const rowHeights=prepared.map(x=>Math.max(66,x.wrapped.length*34+24));
+  const tableHeight=66+rowHeights.reduce((a,b)=>a+b,0);
+  const top=360,totalTop=top+tableHeight+35,h=totalTop+250;
+  const canvas=document.createElement('canvas');
+  canvas.width=w*scale;canvas.height=h*scale;
   const c=canvas.getContext('2d');if(!c)throw Error('Canvas دستیاب نہیں۔');
-  c.scale(scale,scale);c.fillStyle='#fff';c.fillRect(0,0,w,h);c.strokeStyle='#173f7a';c.lineWidth=3;c.strokeRect(22,22,w-44,h-44);
-  c.direction='rtl';c.textAlign='center';c.fillStyle='#173f7a';c.font='bold 43px Tahoma,Arial';c.fillText('فاروق اینڈ سنز',w/2,78);
-  c.font='bold 34px Tahoma,Arial';c.fillText('CNC مشین ورکس',w/2,123);c.font='bold 27px Tahoma,Arial';c.fillText('بقایا رقم کی یاددہانی',w/2,168);
-  c.strokeStyle='#173f7a';c.lineWidth=4;c.beginPath();c.moveTo(55,192);c.lineTo(w-55,192);c.stroke();
-  c.textAlign='right';c.font='bold 25px Tahoma,Arial';c.fillStyle='#173f7a';c.fillText('کسٹمر: '+String(customer.name||''),w-65,235);
-  let y=285;
-  for(const line of body){
-    if(!line){y+=24;continue}
-    const total=line.startsWith('کل بقایا رقم:'),account=line.startsWith('ایزی پیسہ اکاؤنٹ نمبر:')||line.startsWith('اکاؤنٹ ہولڈر:');
-    c.fillStyle=total?'#bd3030':'#173f7a';c.font=total?'bold 30px Tahoma,Arial':account?'bold 24px Tahoma,Arial':'bold 23px Tahoma,Arial';
-    c.textAlign='right';c.fillText(line,w-68,y,w-136);y+=lineH;
-  }
-  c.strokeStyle='#9bbbe8';c.beginPath();c.moveTo(55,h-65);c.lineTo(w-55,h-65);c.stroke();
+  c.scale(scale,scale);
+  c.fillStyle='#fff';c.fillRect(0,0,w,h);
+  c.strokeStyle='#173f7a';c.lineWidth=3;c.strokeRect(22,22,w-44,h-44);
+  c.direction='rtl';c.textAlign='center';c.fillStyle='#173f7a';
+  c.font='bold 46px Tahoma,Arial';c.fillText('فاروق اینڈ سنز',w/2,78);
+  c.font='bold 36px Tahoma,Arial';c.fillText('CNC مشین ورکس',w/2,126);
+  c.font='bold 25px Tahoma,Arial';c.fillText('بقایا رقم کی یاددہانی',w/2,166);
+  c.strokeStyle='#173f7a';c.lineWidth=4;c.beginPath();c.moveTo(48,190);c.lineTo(w-48,190);c.stroke();
+  c.fillStyle='#173f7a';c.fillRect(45,207,w-90,48);
+  c.fillStyle='#fff';c.font='bold 23px Tahoma,Arial';
+  c.fillText('معیار، اعتماد اور جدید ٹیکنالوجی',w/2,239);
+  c.fillStyle='#bd3030';c.font='bold 24px Tahoma,Arial';
+  c.textAlign='right';c.fillText('کسٹمر کا نام: '+(customer.name||''),w-60,305);
+  c.fillText('موبائل نمبر: '+(customer.phone||'—'),w-60,345);
+
+  let y=top;
+  c.fillStyle='#e8f0fc';c.fillRect(45,y,w-90,66);
+  c.strokeStyle='#173f7a';c.lineWidth=2;c.strokeRect(45,y,w-90,66);
+  for(let j=1;j<4;j++){c.beginPath();c.moveTo(cols[j],y);c.lineTo(cols[j],y+66);c.stroke()}
+  c.fillStyle='#173f7a';c.font='bold 22px Tahoma,Arial';c.textAlign='center';
+  ['بقایا رقم','تفصیل / ڈیزائن','تاریخ','نمبر'].forEach((v,i)=>c.fillText(v,(cols[i]+cols[i+1])/2,y+42));
+  y+=66;
+
+  prepared.forEach((item,index)=>{
+    const rh=rowHeights[index];
+    c.strokeStyle='#9bbbe8';c.strokeRect(45,y,w-90,rh);
+    for(let j=1;j<4;j++){c.beginPath();c.moveTo(cols[j],y);c.lineTo(cols[j],y+rh);c.stroke()}
+    c.fillStyle='#bd3030';c.font='bold 22px Tahoma,Arial';c.textAlign='center';
+    c.fillText(money(item.amount),(cols[0]+cols[1])/2,y+rh/2+8);
+    c.fillStyle='#173f7a';c.font='bold 21px Tahoma,Arial';
+    c.fillText(item.date,(cols[2]+cols[3])/2,y+rh/2+8);
+    c.fillText(String(item.number),(cols[3]+cols[4])/2,y+rh/2+8);
+    c.textAlign='right';
+    const lineStart=y+(rh-item.wrapped.length*34)/2+25;
+    item.wrapped.forEach((line,j)=>c.fillText(line,cols[3]-12,lineStart+j*34,cols[3]-cols[2]-24));
+    y+=rh;
+  });
+
+  y+=35;c.textAlign='right';c.font='bold 29px Tahoma,Arial';
+  c.fillStyle='#173f7a';c.fillText('کل بقایا رقم:',w-75,y);
+  c.textAlign='left';c.fillStyle='#bd3030';
+  c.fillText(money(reminder.balance)+' روپے',590,y);
+
+  const footer=h-145;
+  c.strokeStyle='#9bbbe8';c.beginPath();c.moveTo(48,footer);c.lineTo(w-48,footer);c.stroke();
+  c.fillStyle='#173f7a';c.font='bold 22px Tahoma,Arial';c.textAlign='right';
+  c.fillText('دستخط: __________________',w-60,h-105);
+  c.fillStyle='#159447';c.beginPath();c.arc(105,h-55,23,0,Math.PI*2);c.fill();
+  c.fillStyle='#fff';c.font='bold 25px Arial';c.textAlign='center';c.fillText('E',105,h-47);
+  c.fillStyle='#173f7a';c.font='bold 21px Tahoma,Arial';c.textAlign='left';
+  c.fillText('Easypaisa: 03105792390',145,h-62);
+  c.textAlign='right';c.fillText('اکاؤنٹ ہولڈر: عابد علی',w-60,h-25);
+
   return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('یاددہانی PNG بنانے میں مسئلہ آیا۔')),'image/png'));
 }
+
+
 
 function renderCustomers(){migrateBills();let s=norm(searchCustomers.value),list=customers.filter(c=>!s||norm(c.name+' '+c.phone).includes(s)).sort((a,b)=>a.name.localeCompare(b.name,'ur'));customerRows.innerHTML=list.map(c=>{let bal=netBalance(c.id),count=bills.filter(b=>b.customerId===c.id).length;let state=bal>0?`کسٹمر نے ہمیں دینے ہیں: Rs ${money(bal)}`:bal<0?`ہم نے کسٹمر کو دینے ہیں: Rs ${money(-bal)}`:'حساب برابر ہے';return `<div class="customer-card"><h3>${esc(c.name)} <span class="badge">${count} بل</span></h3><div class="muted">${esc(c.phone||'موبائل درج نہیں')}</div><p class="${bal>0?'positive':bal<0?'negative':''}">${state}</p><div class="actions"><button onclick="openLedger('${c.id}')">کھاتہ کھولیں</button><button class="secondary" onclick="editCustomer('${c.id}')">کسٹمر معلومات</button></div></div>`}).join('')||'<div class="empty">کسٹمر ریکارڈ موجود نہیں۔</div>';countBills.textContent=bills.length;sumTotal.textContent=money(bills.reduce((s,b)=>s+Number(b.total||0),0));sumReceived.textContent=money(bills.reduce((s,b)=>s+Number(b.received||0),0));sumBalance.textContent=money(customers.reduce((s,c)=>s+netBalance(c.id),0))}
 function editCustomer(id){let c=customers.find(x=>x.id===id);if(!c)return;let n=prompt('کسٹمر کا نام',c.name);if(n===null)return;if(!n.trim())return alert('نام خالی نہیں ہو سکتا۔');let p=prompt('موبائل نمبر',c.phone||'');if(p===null)return;c.name=n.trim();c.phone=p.trim();c.updated=Date.now();c.identityKey=norm(c.name)+'|'+normPhone(c.phone);bills.forEach(b=>{if(b.customerId===id){b.customer=c.name;b.phone=c.phone}});persist();renderCustomers()}
