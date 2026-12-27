@@ -1469,7 +1469,7 @@ label, .field-label, .form-label, .input-label,
   <label for="farooqCalcWidth">Width (Inches)</label>
   <input id="farooqCalcWidth" type="number" min="0" step="any" placeholder="Enter width">
   <label for="farooqCalcQty">Quantity</label>
-  <input id="farooqCalcQty" type="number" min="0" step="any" value="1">
+  <input id="farooqCalcQty" type="number" min="0" step="any" value="">
   <button type="button" class="farooq-calc-action" onclick="calculateFarooqArea()">Calculate</button>
   <div class="farooq-calc-result">
     <span>Current Result</span>
@@ -1479,6 +1479,7 @@ label, .field-label, .form-label, .input-label,
     <h3>Calculation History</h3>
     <button type="button" onclick="clearFarooqCalcHistory()">Clear</button>
   </div>
+  <button type="button" class="farooq-calc-action" onclick="downloadFarooqCalcPDF()">Download PDF</button>
   <div id="farooqCalcHistory"></div>
   <div class="farooq-calc-total">
     <span>Grand Total</span>
@@ -1661,6 +1662,36 @@ body.farooq-calculator .app-nav {
   .farooq-home-options {gap:9px}
   .farooq-home-card {min-height:130px;font-size:18px}
 }
+
+/* HOME FULLSCREEN AND SCROLL ISOLATION FIX */
+html.farooq-home-lock {
+  width:100%;
+  height:100%;
+  overflow:hidden!important;
+  overscroll-behavior:none;
+}
+html.farooq-home-lock body.farooq-home {
+  position:fixed!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:100%!important;
+  overflow:hidden!important;
+  overscroll-behavior:none!important;
+}
+body.farooq-home #farooqMainHome {
+  position:fixed!important;
+  inset:0!important;
+  width:100%!important;
+  height:100vh!important;
+  height:100dvh!important;
+  max-height:100dvh;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior-y:contain!important;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+}
 </style>
 
 <script id="farooq-main-home-navigation">
@@ -1672,6 +1703,7 @@ body.farooq-calculator .app-nav {
     if (remember && currentView !== id) history.push(currentView);
 
     document.body.classList.remove("farooq-home","farooq-calculator");
+    document.documentElement.classList.toggle("farooq-home-lock", id === "home");
     if (id === "home") {
       document.body.classList.add("farooq-home");
     } else if (id === "calculatorPanel") {
@@ -1719,16 +1751,25 @@ body.farooq-calculator .app-nav {
     const length = Number(document.getElementById("farooqCalcLength").value);
     const width = Number(document.getElementById("farooqCalcWidth").value);
     const qty = Number(document.getElementById("farooqCalcQty").value);
+
     if (!(length > 0 && width > 0 && qty > 0)) {
       alert("Please enter valid length, width and quantity.");
       return;
     }
+
     const result = (length * width / 144) * qty;
-    const row = {length,width,qty,result};
+    const row = {length, width, qty, result};
+
     window.farooqCalcEntries = window.farooqCalcEntries || [];
     window.farooqCalcEntries.push(row);
+
     document.getElementById("farooqCalcResult").textContent = result.toFixed(2);
     renderHistory();
+
+    // Next patwari ke liye teeno inputs empty
+    document.getElementById("farooqCalcLength").value = "";
+    document.getElementById("farooqCalcWidth").value = "";
+    document.getElementById("farooqCalcQty").value = "";
   };
 
   function renderHistory(){
@@ -1752,9 +1793,169 @@ body.farooq-calculator .app-nav {
     renderHistory();
   };
 
+
+  window.downloadFarooqCalcPDF = function(){
+    const entries = window.farooqCalcEntries || [];
+
+    if (!entries.length) {
+      alert("PDF banane ke liye pehle kam az kam ek calculation karein.");
+      return;
+    }
+
+    const total = entries.reduce((sum, item) => sum + Number(item.result || 0), 0);
+    const safe = value => String(value).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+
+    const pages = [];
+    const perPage = 24;
+
+    for (let offset = 0; offset < entries.length; offset += perPage) {
+      const pageEntries = entries.slice(offset, offset + perPage);
+      const commands = [];
+
+      function write(text, x, y, size) {
+        commands.push("BT /F1 " + size + " Tf " + x + " " + y +
+          " Td (" + safe(text) + ") Tj ET");
+      }
+
+      commands.push("0.12 0.25 0.48 rg");
+      commands.push("40 755 515 2 re f");
+      write("FAROOQ & SONS CNC", 45, 800, 20);
+      write("PATWARI CALCULATION REPORT", 45, 775, 15);
+
+      commands.push("0 0 0 rg");
+      write("No.", 48, 730, 13);
+      write("Length", 115, 730, 13);
+      write("Width", 220, 730, 13);
+      write("Quantity", 315, 730, 13);
+      write("Patwari", 435, 730, 13);
+
+      commands.push("0.25 0.35 0.5 RG 40 718 m 555 718 l S");
+
+      let y = 690;
+      pageEntries.forEach((item, index) => {
+        const number = offset + index + 1;
+        write(String(number), 50, y, 13);
+        write(Number(item.length).toString(), 115, y, 13);
+        write(Number(item.width).toString(), 220, y, 13);
+        write(Number(item.qty).toString(), 325, y, 13);
+        write(Number(item.result).toFixed(2), 435, y, 13);
+        y -= 25;
+      });
+
+      if (offset + perPage >= entries.length) {
+        commands.push("0.12 0.25 0.48 rg");
+        commands.push("40 " + (y - 12) + " 515 2 re f");
+        write("GRAND TOTAL PATWARI: " + total.toFixed(2), 45, y - 42, 19);
+      }
+
+      commands.push("0 0 0 rg");
+      write("Page " + (pages.length + 1), 475, 25, 10);
+      pages.push(commands.join("\n"));
+    }
+
+    // Simple offline PDF file with embedded page content
+    const objects = [];
+    const pageIds = [];
+
+    objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+    objects[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
+
+    pages.forEach((content, index) => {
+      const contentId = 4 + index * 2;
+      const pageId = contentId + 1;
+      pageIds.push(pageId);
+
+      objects[contentId] = "<< /Length " + content.length +
+        " >>\nstream\n" + content + "\nendstream";
+
+      objects[pageId] = "<< /Type /Page /Parent 2 0 R " +
+        "/MediaBox [0 0 595 842] " +
+        "/Resources << /Font << /F1 3 0 R >> >> " +
+        "/Contents " + contentId + " 0 R >>";
+    });
+
+    objects[2] = "<< /Type /Pages /Kids [" +
+      pageIds.map(id => id + " 0 R").join(" ") +
+      "] /Count " + pageIds.length + " >>";
+
+    let pdf = "%PDF-1.4\n";
+    const offsets = [0];
+
+    for (let i = 1; i < objects.length; i++) {
+      offsets[i] = pdf.length;
+      pdf += i + " 0 obj\n" + objects[i] + "\nendobj\n";
+    }
+
+    const xref = pdf.length;
+    pdf += "xref\n0 " + objects.length + "\n";
+    pdf += "0000000000 65535 f \n";
+
+    for (let i = 1; i < objects.length; i++) {
+      pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+    }
+
+    pdf += "trailer\n<< /Size " + objects.length +
+      " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
+
+    const blob = new Blob([pdf], {type: "application/pdf"});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "Farooq-Patwari-Report-" +
+      new Date().toISOString().slice(0,10) + ".pdf";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  };
+
   document.addEventListener("DOMContentLoaded",function(){
+    document.getElementById("farooqCalcLength").value = "";
+    document.getElementById("farooqCalcWidth").value = "";
+    document.getElementById("farooqCalcQty").value = "";
     navigate("home",false);
   });
+})();
+</script>
+
+
+<style id="farooq-long-press-protection">
+/* FAROOQ GLOBAL LONG PRESS PROTECTION */
+html, body, body * {
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+input, textarea, select,
+[contenteditable="true"],
+[contenteditable=""] {
+  -webkit-user-select:text!important;
+  user-select:text!important;
+  -webkit-touch-callout:default;
+}
+img {
+  -webkit-user-drag:none;
+  user-select:none;
+}
+</style>
+
+
+<script id="farooq-long-press-protection-script">
+(function(){
+  document.addEventListener("contextmenu",function(event){
+    const target=event.target;
+    if(target && target.closest &&
+       target.closest('input,textarea,select,[contenteditable="true"],[contenteditable=""]')) {
+      return;
+    }
+    event.preventDefault();
+  },{capture:true});
+
+  document.addEventListener("dragstart",function(event){
+    if(event.target && event.target.tagName==="IMG"){
+      event.preventDefault();
+    }
+  },{capture:true});
 })();
 </script>
 
