@@ -347,6 +347,69 @@ td,th{border-color:#d7e3f2}
 }
 /* ===== END ORIGINAL FAROOQ BRAND IMAGE ===== */
 
+
+/* ===== FAROOQ-STYLISH-ALERT-V1 ===== */
+#farooqMessageOverlay{
+  position:fixed;inset:0;z-index:99999;
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;background:rgba(7,24,50,.68);
+  backdrop-filter:blur(4px);
+}
+#farooqMessageOverlay.hidden{display:none!important}
+.farooq-message-card{
+  width:min(390px,100%);padding:25px 20px 19px;
+  background:linear-gradient(160deg,#fff 0%,#f4f7fc 100%);
+  border:1px solid #c7d8ef;border-top:5px solid #173f7a;
+  border-bottom:3px solid #bd3030;border-radius:19px;
+  box-shadow:0 18px 55px #061a38aa;text-align:center;
+  animation:farooqDialogIn .2s ease-out;
+}
+.farooq-message-icon{
+  width:58px;height:58px;margin:0 auto 13px;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:50%;background:#e8f0fc;color:#173f7a;
+  border:2px solid #c5d8f2;font-size:30px;font-weight:900;
+}
+.farooq-message-card h3{
+  margin:0 0 10px;color:#173f7a;font-size:21px;font-weight:900;
+}
+.farooq-message-card p{
+  margin:0 0 21px;color:#26364d;font-size:16px;
+  line-height:1.9;overflow-wrap:anywhere;white-space:pre-wrap;
+}
+.farooq-message-ok{
+  width:100%;min-height:46px;border:0;border-radius:10px;
+  background:linear-gradient(135deg,#173f7a,#24518d);
+  color:#fff;font-size:16px;font-weight:900;
+  box-shadow:0 4px 12px #173f7a35;cursor:pointer;
+}
+.farooq-message-ok:active{transform:scale(.98)}
+@keyframes farooqDialogIn{
+  from{opacity:0;transform:translateY(12px) scale(.97)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@media(max-width:420px){
+  .farooq-message-card{padding:22px 16px 16px}
+  .farooq-message-card h3{font-size:19px}
+  .farooq-message-card p{font-size:15px}
+}
+
+.farooq-message-actions{display:flex;gap:10px;width:100%}
+.farooq-message-actions button{flex:1;min-height:46px}
+.farooq-message-input{
+  display:block;width:100%;min-height:46px;margin:0 0 16px;
+  padding:10px 13px;border:1.5px solid #b8cce7;border-radius:10px;
+  background:#fff;color:#172b45;font-size:17px;outline:none;
+  direction:auto;box-sizing:border-box
+}
+.farooq-message-input:focus{border-color:#173f7a;box-shadow:0 0 0 3px #173f7a20}
+.farooq-message-cancel{
+  border:1px solid #aebbd0;border-radius:10px;background:#fff;
+  color:#26364d;font-size:15px;font-weight:800;cursor:pointer
+}
+.farooq-message-ok{flex:1}
+/* ===== END FAROOQ-STYLISH-ALERT-V1 ===== */
+
 </style>
 </head>
 <body>
@@ -440,8 +503,119 @@ td,th{border-color:#d7e3f2}
   </div>
 </div>
 <div id="txnOverlay" class="overlay hidden"><div class="lockbox"><h2 id="txnOverlayTitle">کھاتہ انٹری</h2><p id="txnOverlayText">رقم درج کریں</p><button class="secondary" onclick="document.getElementById('txnOverlay').classList.add('hidden')">بند کریں</button></div></div>
+
+<div id="farooqMessageOverlay" class="hidden" role="dialog"
+     aria-modal="true" aria-labelledby="farooqMessageTitle"
+     aria-describedby="farooqMessageText">
+  <div class="farooq-message-card">
+    <div class="farooq-message-icon" id="farooqMessageIcon" aria-hidden="true">✓</div>
+    <h3 id="farooqMessageTitle">فاروق اینڈ سنز</h3>
+    <p id="farooqMessageText"></p>
+    <input id="farooqMessageInput" class="farooq-message-input hidden"
+           type="text" autocomplete="off">
+    <div class="farooq-message-actions">
+      <button type="button" class="farooq-message-cancel hidden"
+              id="farooqMessageCancel">منسوخ</button>
+      <button type="button" class="farooq-message-ok"
+              id="farooqMessageOk">OK</button>
+    </div>
+  </div>
+</div>
+
 <script>
 'use strict';
+
+/* ===== FAROOQ-STYLISH-ALERT-V1 ===== */
+const farooqDialogQueue=[];
+let farooqDialogBusy=false;
+
+function appAlert(message){
+  return farooqDialog({kind:'alert',message});
+}
+function appConfirm(message){
+  return farooqDialog({kind:'confirm',message});
+}
+function appPrompt(message,defaultValue='',inputType='text'){
+  return farooqDialog({kind:'prompt',message,defaultValue,inputType});
+}
+function farooqDialog(options){
+  return new Promise(resolve=>{
+    farooqDialogQueue.push({...options,resolve});
+    showNextFarooqDialog();
+  });
+}
+function showNextFarooqDialog(){
+  if(farooqDialogBusy||!farooqDialogQueue.length)return;
+  const overlay=document.getElementById('farooqMessageOverlay');
+  const title=document.getElementById('farooqMessageTitle');
+  const text=document.getElementById('farooqMessageText');
+  const icon=document.getElementById('farooqMessageIcon');
+  const input=document.getElementById('farooqMessageInput');
+  const ok=document.getElementById('farooqMessageOk');
+  const cancel=document.getElementById('farooqMessageCancel');
+  if(!overlay||!title||!text||!icon||!input||!ok||!cancel){
+    const item=farooqDialogQueue.shift();
+    console.error('Farooq dialog UI is unavailable:',item.message);
+    item.resolve(item.kind==='confirm'?false:item.kind==='prompt'?null:undefined);
+    showNextFarooqDialog();
+    return;
+  }
+
+  farooqDialogBusy=true;
+  const item=farooqDialogQueue[0];
+  const isPrompt=item.kind==='prompt';
+  const isConfirm=item.kind==='confirm';
+
+  title.textContent=item.kind==='prompt'?'معلومات درج کریں':
+                    item.kind==='confirm'?'تصدیق درکار ہے':'فاروق اینڈ سنز';
+  text.textContent=String(item.message??'');
+  icon.textContent=isConfirm?'؟':isPrompt?'✎':'✓';
+  input.classList.toggle('hidden',!isPrompt);
+  input.type=isPrompt?(['password','email','number'].includes(item.inputType)?item.inputType:'text'):'text';
+  input.value=isPrompt?String(item.defaultValue??''):'';
+  input.placeholder=isPrompt?'یہاں درج کریں':'';
+  input.inputMode=isPrompt&&item.inputType==='number'?'numeric':'text';
+  cancel.classList.toggle('hidden',!isConfirm&&!isPrompt);
+  ok.textContent=isConfirm?'ہاں، جاری رکھیں':isPrompt?'محفوظ کریں':'OK';
+  overlay.classList.remove('hidden');
+
+  let finished=false;
+  const cleanup=()=>{
+    ok.removeEventListener('click',accept);
+    cancel.removeEventListener('click',decline);
+    overlay.removeEventListener('click',outside);
+    document.removeEventListener('keydown',keyboard);
+  };
+  const finish=value=>{
+    if(finished)return;
+    finished=true;
+    cleanup();
+    overlay.classList.add('hidden');
+    input.classList.add('hidden');
+    farooqDialogQueue.shift();
+    farooqDialogBusy=false;
+    item.resolve(value);
+    showNextFarooqDialog();
+  };
+  const accept=()=>finish(isPrompt?input.value:isConfirm?true:undefined);
+  const decline=()=>finish(isConfirm?false:null);
+  const outside=e=>{if(e.target===overlay&&isPrompt)decline()};
+  const keyboard=e=>{
+    if(e.key==='Escape'&&(isConfirm||isPrompt)){e.preventDefault();decline()}
+    else if(e.key==='Enter'){
+      e.preventDefault();
+      if(isPrompt||isConfirm)accept();
+      else accept();
+    }
+  };
+  ok.addEventListener('click',accept);
+  cancel.addEventListener('click',decline);
+  overlay.addEventListener('click',outside);
+  document.addEventListener('keydown',keyboard);
+  if(isPrompt)input.focus();else ok.focus();
+}
+/* ===== END FAROOQ-STYLISH-ALERT-V1 ===== */
+
 const KEY='farooq_sons_cnc_bills_v1', DATA_KEY='farooq_sons_cnc_ledger_v2', PIN_KEY='farooq_cnc_pin_v1', BIO_KEY='farooq_cnc_bio_v1';
 let bills=loadBills(), customers=[], transactions=[], tombstones=[], dailyWork=[], currentPreview=null, activeCustomerId=null, appUnlocked=false, selectedCustomerId=null;
 function parse(k,d){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch{return d}}
@@ -568,7 +742,7 @@ function migrateBills(){let seen=new Set();for(let b of bills){let c=customerFor
 transactions=transactions.filter(t=>!t.sourceBillId||bills.some(b=>b.id===t.sourceBillId));
 }
 function netBalance(cid){return transactions.filter(t=>t.customerId===cid).reduce((s,t)=>s+(t.type==='charge'?Number(t.amount):-Number(t.amount)),0)}
-function saveBill(){let items=collectBillItems().filter(x=>x.detail||x.qty||x.rate),t=items.reduce((n,x)=>n+x.amount,0),r=Number(received.value)||0;if(!customer.value.trim()){alert('کسٹمر کا نام درج کریں۔');return}if(!items.length||items.some(x=>!x.detail||x.qty<=0||x.rate<0)){alert('ہر آئٹم کی تفصیل، درست تعداد اور ریٹ درج کریں۔');return}if(r<0){alert('وصولی درست درج کریں۔');return}if(r>t&&!confirm('وصول شدہ رقم کل رقم سے زیادہ ہے۔ اضافی رقم کسٹمر کے حق میں کھاتے میں شمار ہوگی۔ محفوظ کریں؟'))return;let id=editingId.value||uid('b'),old=bills.find(b=>b.id===id);let chosen=customers.find(x=>x.id===selectedCustomerId&&norm(x.name)===norm(customer.value)&&normPhone(x.phone)===normPhone(phone.value));let c=chosen||(old&&old.customerId&&norm(old.customer)===norm(customer.value)&&normPhone(old.phone)===normPhone(phone.value)?customers.find(x=>x.id===old.customerId)||customerFor(customer.value,phone.value):customerFor(customer.value,phone.value));let joined=items.map(x=>x.detail).join('، '),b={id,no:Number(billNo.value)||nextNo(),date:billDate.value||today(),customer:customer.value.trim(),phone:phone.value.trim(),customerId:c.id,items,detail:joined,qty:items.reduce((n,x)=>n+x.qty,0),rate:items.length===1?items[0].rate:0,total:t,received:r,balance:t-r,created:old?.created||Date.now(),updated:Date.now()};if(old)bills=bills.map(x=>x.id===id?b:x);else bills.push(b);migrateBills();persist();alert(old?'بل تبدیل کر دیا گیا۔':'بل محفوظ ہو گیا۔');resetForm();renderBills();show('records')}
+async function saveBill(){let items=collectBillItems().filter(x=>x.detail||x.qty||x.rate),t=items.reduce((n,x)=>n+x.amount,0),r=Number(received.value)||0;if(!customer.value.trim()){await appAlert('کسٹمر کا نام درج کریں۔');return}if(!items.length||items.some(x=>!x.detail||x.qty<=0||x.rate<0)){await appAlert('ہر آئٹم کی تفصیل، درست تعداد اور ریٹ درج کریں۔');return}if(r<0){await appAlert('وصولی درست درج کریں۔');return}if(r>t&&!await appConfirm('وصول شدہ رقم کل رقم سے زیادہ ہے۔ اضافی رقم کسٹمر کے حق میں کھاتے میں شمار ہوگی۔ محفوظ کریں؟'))return;let id=editingId.value||uid('b'),old=bills.find(b=>b.id===id);let chosen=customers.find(x=>x.id===selectedCustomerId&&norm(x.name)===norm(customer.value)&&normPhone(x.phone)===normPhone(phone.value));let c=chosen||(old&&old.customerId&&norm(old.customer)===norm(customer.value)&&normPhone(old.phone)===normPhone(phone.value)?customers.find(x=>x.id===old.customerId)||customerFor(customer.value,phone.value):customerFor(customer.value,phone.value));let joined=items.map(x=>x.detail).join('، '),b={id,no:Number(billNo.value)||nextNo(),date:billDate.value||today(),customer:customer.value.trim(),phone:phone.value.trim(),customerId:c.id,items,detail:joined,qty:items.reduce((n,x)=>n+x.qty,0),rate:items.length===1?items[0].rate:0,total:t,received:r,balance:t-r,created:old?.created||Date.now(),updated:Date.now()};if(old)bills=bills.map(x=>x.id===id?b:x);else bills.push(b);migrateBills();persist();await appAlert(old?'بل تبدیل کر دیا گیا۔':'بل محفوظ ہو گیا۔');resetForm();renderBills();show('records')}
 function renderBills(){let s=(searchBills.value||'').toLowerCase(),arr=[...bills].sort((a,b)=>b.no-a.no).filter(b=>[b.no,b.date,b.customer,b.phone].join(' ').toLowerCase().includes(s));billRows.innerHTML=arr.map(b=>`<tr><td>#${b.no}</td><td>${esc(b.date)}</td><td>${esc(b.customer)}</td><td>${money(b.total)}</td><td>${money(Number(b.total)-Number(b.received))}</td><td><div class="actions"><button class="secondary" onclick="previewBill('${b.id}')">دیکھیں</button><button class="secondary" onclick="editBill('${b.id}')">تبدیل</button><button onclick="shareBill('${b.id}')">WhatsApp</button><button class="danger" onclick="deleteBill('${b.id}')">حذف</button></div></td></tr>`).join('');noBills.classList.toggle('hidden',arr.length!==0)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderCustomerSuggestions(){let el=document.getElementById('customerSuggestions'),q=norm(customer.value);if(!q){el.innerHTML='';return}let digits=q.replace(/\D/g,'');let matches=customers.filter(c=>norm(c.name).includes(q)||(digits.length>=3&&normPhone(c.phone).includes(normPhone(q)))).slice(0,7);el.innerHTML=matches.map(c=>'<button type="button" data-customer-id="'+esc(c.id)+'">'+esc(c.name)+'<small>موبائل: '+esc(c.phone||'درج نہیں')+'</small></button>').join('')}
@@ -577,20 +751,20 @@ customer.addEventListener('input',()=>{selectedCustomerId=null;renderCustomerSug
 phone.addEventListener('input',()=>{selectedCustomerId=null;renderCustomerSuggestions()});
 document.getElementById('customerSuggestions').addEventListener('click',e=>{let b=e.target.closest('[data-customer-id]');if(b)chooseCustomerSuggestion(b.dataset.customerId)});
 function editBill(id){let b=bills.find(x=>x.id===id);if(!b)return;show('new');editingId.value=b.id;formTitle.textContent='بل میں تبدیلی';billNo.value=b.no;billDate.value=b.date;customer.value=b.customer;phone.value=b.phone||'';received.value=b.received||0;document.getElementById('billItems').innerHTML='';billItemsFrom(b).forEach(addBillItem);calc()}
-function deleteBill(id){let b=bills.find(x=>x.id===id);if(!b||!confirm(`بل نمبر ${b.no} حذف کر دیں؟ متعلقہ خودکار کھاتہ اندراج بھی ختم ہوگا۔`))return;bills=bills.filter(x=>x.id!==id);tombstones.push({id,kind:'bill',deletedAt:Date.now()});migrateBills();persist();renderBills();renderCustomers()}
+async function deleteBill(id){let b=bills.find(x=>x.id===id);if(!b||!await appConfirm(`بل نمبر ${b.no} حذف کر دیں؟ متعلقہ خودکار کھاتہ اندراج بھی ختم ہوگا۔`))return;bills=bills.filter(x=>x.id!==id);tombstones.push({id,kind:'bill',deletedAt:Date.now()});migrateBills();persist();renderBills();renderCustomers()}
 function billText(b){let items=billItemsFrom(b);return `فاروق اینڈ سنز CNC مشین ورکس\\nبل نمبر: ${b.no}\\nتاریخ: ${b.date}\\nکسٹمر: ${b.customer}\\nموبائل: ${b.phone||'-'}\\n\\n${items.map((x,i)=>(i+1)+'۔ '+x.detail+' | تعداد: '+x.qty+' | ریٹ: '+money(x.rate)+' | رقم: '+money(x.amount)+' روپے').join('\\n')}\\n\\nکل رقم: ${money(b.total)} روپے\\nوصول شدہ: ${money(b.received)} روپے\\nبقایا: ${money(Number(b.total)-Number(b.received))} روپے\\nشکریہ`}
-function wa(phoneNum,text){let p=String(phoneNum||'').replace(/\\D/g,'');if(p.startsWith('0'))p='92'+p.slice(1);if(!p){alert('اس کسٹمر کا موبائل نمبر محفوظ نہیں۔');return}window.open('https://wa.me/'+p+'?text='+encodeURIComponent(text),'_blank')}
+async function wa(phoneNum,text){let p=String(phoneNum||'').replace(/\\D/g,'');if(p.startsWith('0'))p='92'+p.slice(1);if(!p){await appAlert('اس کسٹمر کا موبائل نمبر محفوظ نہیں۔');return}window.open('https://wa.me/'+p+'?text='+encodeURIComponent(text),'_blank')}
 function invoiceMarkup(b){let items=billItemsFrom(b),rows=items.map(x=>`<tr><td>${money(x.qty)}</td><td>${esc(x.detail)}</td><td>${money(x.rate)}</td><td>${money(x.amount)}</td></tr>`).join('');return `<div class="invoice-paper" dir="rtl"><div class="invoice-head"><div class="invoice-brand">فاروق اینڈ سنز</div><div class="invoice-subbrand">CNC مشین ورکس</div><div class="invoice-type">بل / رسید</div></div><div class="invoice-strip">معیار، اعتماد اور جدید ٹیکنالوجی</div><div class="invoice-meta"><div><b>کسٹمر کا نام:</b> <span>${esc(b.customer)}</span><br><b>موبائل نمبر:</b> <span>${esc(b.phone||'—')}</span></div><div><b>بل نمبر:</b> <span>${esc(b.no)}</span><br><b>تاریخ:</b> <span>${esc(b.date)}</span></div></div><table class="invoice-items"><thead><tr><th style="width:14%">تعداد</th><th style="width:42%">تفصیل / ڈیزائن</th><th style="width:20%">ریٹ (روپے)</th><th style="width:24%">رقم (روپے)</th></tr></thead><tbody>${rows}</tbody></table><div class="invoice-total"><div><b>کل رقم:</b><span>${money(b.total)} روپے</span></div><div><b>وصول شدہ رقم:</b><span>${money(b.received)} روپے</span></div><div class="invoice-balance"><b>بقایا رقم:</b><span>${money(Number(b.total)-Number(b.received))} روپے</span></div></div><div class="invoice-sign"><span>دستخط: __________________</span><span>فاروق اینڈ سنز CNC مشین ورکس</span></div><div class="invoice-thanks">آپ کے تعاون کا شکریہ!</div></div>`}
 function previewBill(id){let b=bills.find(x=>x.id===id);if(!b)return;currentPreview=id;previewContent.innerHTML=invoiceMarkup(b);show('billPreview')}
-async function shareBill(id){let b=bills.find(x=>x.id===id);if(!b)return;try{let blob=await createInvoicePng(b);await sharePng(blob,`Farooq-Sons-Bill-${b.no}.png`,`بل نمبر ${b.no}`,`${b.customer} — بل نمبر ${b.no}`)}catch(e){console.error('Bill PNG share failed:',e);alert('بل کی PNG تیار یا شیئر نہیں ہو سکی: '+(e.message||'نامعلوم مسئلہ'))}}
+async function shareBill(id){let b=bills.find(x=>x.id===id);if(!b)return;try{let blob=await createInvoicePng(b);await sharePng(blob,`Farooq-Sons-Bill-${b.no}.png`,`بل نمبر ${b.no}`,`${b.customer} — بل نمبر ${b.no}`)}catch(e){console.error('Bill PNG share failed:',e);await appAlert('بل کی PNG تیار یا شیئر نہیں ہو سکی: '+(e.message||'نامعلوم مسئلہ'))}}
 
 async function shareCustomerBills(customerId){
   try{
     migrateBills();
     const customer=customers.find(c=>c.id===customerId);
-    if(!customer){alert('کسٹمر ریکارڈ نہیں ملا۔');return}
+    if(!customer){await appAlert('کسٹمر ریکارڈ نہیں ملا۔');return}
     const list=bills.filter(b=>b.customerId===customerId).sort((a,b)=>Number(a.no)-Number(b.no));
-    if(!list.length){alert('اس کسٹمر کا کوئی پرانا بل موجود نہیں۔');return}
+    if(!list.length){await appAlert('اس کسٹمر کا کوئی پرانا بل موجود نہیں۔');return}
     const items=list.flatMap(b=>billItemsFrom(b));
     const total=list.reduce((sum,b)=>sum+Number(b.total||0),0);
     const received=list.reduce((sum,b)=>sum+Number(b.received||0),0);
@@ -616,7 +790,7 @@ async function shareCustomerBills(customerId){
     });
   }catch(e){
     console.error('Customer combined bill PNG failed:',e);
-    alert('کسٹمر کا مشترکہ PNG بل تیار یا شیئر نہیں ہو سکا: '+(e.message||'نامعلوم مسئلہ'));
+    await appAlert('کسٹمر کا مشترکہ PNG بل تیار یا شیئر نہیں ہو سکا: '+(e.message||'نامعلوم مسئلہ'));
   }
 }
 
@@ -678,11 +852,11 @@ function buildReceivableReminder(customer){
 async function shareReceivableReminder(){
   const customer=customers.find(x=>x.id===activeCustomerId);if(!customer)return;
   const reminder=buildReceivableReminder(customer);
-  if(reminder.balance<=0){alert('اس کسٹمر کے ذمے کوئی بقایا رقم نہیں۔');return}
+  if(reminder.balance<=0){await appAlert('اس کسٹمر کے ذمے کوئی بقایا رقم نہیں۔');return}
   try{
     const blob=await createReminderPng(customer,reminder);
     await sharePng(blob,'Farooq-Sons-Payment-Reminder.png','بقایا رقم کی یاددہانی');
-  }catch(e){console.error('Reminder PNG share failed:',e);alert('یاددہانی کی PNG تیار یا شیئر نہیں ہو سکی: '+(e.message||'نامعلوم مسئلہ'))}
+  }catch(e){console.error('Reminder PNG share failed:',e);await appAlert('یاددہانی کی PNG تیار یا شیئر نہیں ہو سکی: '+(e.message||'نامعلوم مسئلہ'))}
 }
 
 
@@ -766,15 +940,15 @@ async function createReminderPng(customer,reminder){
 
 
 function renderCustomers(){migrateBills();let s=norm(searchCustomers.value),list=customers.filter(c=>!s||norm(c.name+' '+c.phone).includes(s)).sort((a,b)=>a.name.localeCompare(b.name,'ur'));customerRows.innerHTML=list.map(c=>{let bal=netBalance(c.id),count=bills.filter(b=>b.customerId===c.id).length;let state=bal>0?`کسٹمر نے ہمیں دینے ہیں: Rs ${money(bal)}`:bal<0?`ہم نے کسٹمر کو دینے ہیں: Rs ${money(-bal)}`:'حساب برابر ہے';return `<div class="customer-card"><h3>${esc(c.name)} <span class="badge">${count} بل</span></h3><div class="muted">${esc(c.phone||'موبائل درج نہیں')}</div><p class="${bal>0?'positive':bal<0?'negative':''}">${state}</p><div class="actions"><button onclick="openLedger('${c.id}')">کھاتہ کھولیں</button><button onclick="shareCustomerBills('${c.id}')">WhatsApp بل</button></div></div>`}).join('')||'<div class="empty">کسٹمر ریکارڈ موجود نہیں۔</div>';countBills.textContent=bills.length;sumTotal.textContent=money(bills.reduce((s,b)=>s+Number(b.total||0),0));sumReceived.textContent=money(bills.reduce((s,b)=>s+Number(b.received||0),0));sumBalance.textContent=money(customers.reduce((s,c)=>s+netBalance(c.id),0))}
-function editCustomer(id){let c=customers.find(x=>x.id===id);if(!c)return;let n=prompt('کسٹمر کا نام',c.name);if(n===null)return;if(!n.trim())return alert('نام خالی نہیں ہو سکتا۔');let p=prompt('موبائل نمبر',c.phone||'');if(p===null)return;c.name=n.trim();c.phone=p.trim();c.updated=Date.now();c.identityKey=norm(c.name)+'|'+normPhone(c.phone);bills.forEach(b=>{if(b.customerId===id){b.customer=c.name;b.phone=c.phone}});persist();renderCustomers()}
+async function editCustomer(id){let c=customers.find(x=>x.id===id);if(!c)return;let n=await appPrompt('کسٹمر کا نام',c.name);if(n===null)return;if(!n.trim())return await appAlert('نام خالی نہیں ہو سکتا۔');let p=await appPrompt('موبائل نمبر',c.phone||'');if(p===null)return;c.name=n.trim();c.phone=p.trim();c.updated=Date.now();c.identityKey=norm(c.name)+'|'+normPhone(c.phone);bills.forEach(b=>{if(b.customerId===id){b.customer=c.name;b.phone=c.phone}});persist();renderCustomers()}
 function openLedger(id){activeCustomerId=id;show('ledger');renderLedger()}
 function renderLedger(){let c=customers.find(x=>x.id===activeCustomerId);if(!c)return;ledgerTitle.textContent='کھاتہ: '+c.name;let list=transactions.filter(t=>t.customerId===c.id).sort((a,b)=>a.timestamp-b.timestamp),bal=netBalance(c.id),state=bal>0?`کسٹمر نے ہمیں دینے ہیں: Rs ${money(bal)}`:bal<0?`ہم نے کسٹمر کو دینے ہیں: Rs ${money(-bal)}`:'حساب برابر ہے';ledgerSummary.innerHTML=`<div class="stat"><small>موجودہ کھاتہ</small><strong class="${bal>0?'positive':bal<0?'negative':''}">${state}</strong></div><div class="stat"><small>کل انٹریاں</small><strong>${list.length}</strong></div>`;let running=0;txnRows.innerHTML=list.map(t=>{running+=(t.type==='charge'?Number(t.amount):-Number(t.amount));let date=new Date(t.timestamp).toLocaleString('en-PK');return `<tr><td>${esc(date)}</td><td>${esc(t.note||typeLabel(t.type))}${t.system?'<br><small class="muted">پرانے بل سے خودکار انٹری</small>':''}</td><td>${t.type==='receipt'?money(t.amount):'—'}</td><td>${t.type==='payment'?money(t.amount):'—'}</td><td>${money(running)}</td><td>${t.system?'—':`<button class="secondary" onclick="editTxn('${t.id}')">تبدیل</button> <button class="danger" onclick="deleteTxn('${t.id}')">حذف</button>`}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">ابھی کھاتہ انٹری موجود نہیں۔</td></tr>'}
 function typeLabel(t){return t==='receipt'?'کسٹمر سے وصولی':t==='payment'?'کسٹمر کو ادائیگی':'بل کی رقم'}
 function openTxn(type){txnId.value='';txnType.value=type;txnAmount.value='';txnDate.value=dateTimeLocal();txnNote.value='';document.querySelector('#ledger .panel').scrollIntoView({behavior:'smooth'});txnAmount.focus()}
 function clearTxn(){txnId.value='';txnAmount.value='';txnNote.value='';txnDate.value=dateTimeLocal()}
-function saveTxn(){let c=customers.find(x=>x.id===activeCustomerId),amount=Number(txnAmount.value),type=txnType.value,stamp=new Date(txnDate.value).getTime();if(!c)return;if(!(amount>0)||!Number.isFinite(amount)){alert('درست رقم درج کریں۔');return}if(!Number.isFinite(stamp)){alert('تاریخ اور وقت درست درج کریں۔');return}let id=txnId.value||uid('t'),old=transactions.find(x=>x.id===id);let t={id,customerId:c.id,type,amount,note:txnNote.value.trim()||typeLabel(type),timestamp:stamp,updated:Date.now(),created:old?.created||Date.now()};upsertTxn(t);persist();clearTxn();renderLedger();alert('کھاتہ انٹری محفوظ ہوگئی۔')}
+async function saveTxn(){let c=customers.find(x=>x.id===activeCustomerId),amount=Number(txnAmount.value),type=txnType.value,stamp=new Date(txnDate.value).getTime();if(!c)return;if(!(amount>0)||!Number.isFinite(amount)){await appAlert('درست رقم درج کریں۔');return}if(!Number.isFinite(stamp)){await appAlert('تاریخ اور وقت درست درج کریں۔');return}let id=txnId.value||uid('t'),old=transactions.find(x=>x.id===id);let t={id,customerId:c.id,type,amount,note:txnNote.value.trim()||typeLabel(type),timestamp:stamp,updated:Date.now(),created:old?.created||Date.now()};upsertTxn(t);persist();clearTxn();renderLedger();await appAlert('کھاتہ انٹری محفوظ ہوگئی۔')}
 function editTxn(id){let t=transactions.find(x=>x.id===id);if(!t)return;txnId.value=t.id;txnType.value=t.type;txnAmount.value=t.amount;txnDate.value=dateTimeLocal(new Date(t.timestamp));txnNote.value=t.note||'';document.querySelector('#ledger .panel').scrollIntoView({behavior:'smooth'})}
-function deleteTxn(id){let t=transactions.find(x=>x.id===id);if(!t||t.system)return;if(!confirm('یہ کھاتہ انٹری حذف کر دیں؟'))return;transactions=transactions.filter(x=>x.id!==id);tombstones.push({id,kind:'transaction',deletedAt:Date.now()});persist();renderLedger()}
+async function deleteTxn(id){let t=transactions.find(x=>x.id===id);if(!t||t.system)return;if(!await appConfirm('یہ کھاتہ انٹری حذف کر دیں؟'))return;transactions=transactions.filter(x=>x.id!==id);tombstones.push({id,kind:'transaction',deletedAt:Date.now()});persist();renderLedger()}
 function shareSevenDays(){let c=customers.find(x=>x.id===activeCustomerId);if(!c)return;let end=Date.now(),start=end-7*24*60*60*1000,list=transactions.filter(t=>t.customerId===c.id).sort((a,b)=>a.timestamp-b.timestamp),opening=list.filter(t=>t.timestamp<start).reduce((s,t)=>s+(t.type==='charge'?t.amount:-t.amount),0),period=list.filter(t=>t.timestamp>=start&&t.timestamp<=end),closing=opening+period.reduce((s,t)=>s+(t.type==='charge'?t.amount:-t.amount),0);let line=period.map(t=>`${new Date(t.timestamp).toLocaleString('en-PK')} | ${typeLabel(t.type)} | Rs ${money(t.amount)} | ${t.note||''}`).join('\n')||'اس مدت میں کوئی انٹری نہیں۔';let state=n=>n>0?`کسٹمر نے ہمیں دینے ہیں Rs ${money(n)}`:n<0?`ہم نے کسٹمر کو دینے ہیں Rs ${money(-n)}`:'حساب برابر';let msg=`فاروق اینڈ سنز CNC مشین ورکس\nکسٹمر کھاتہ: ${c.name}\nموبائل: ${c.phone||'-'}\nمدت: گزشتہ 7 دن\nابتدائی بیلنس: ${state(opening)}\n\n${line}\n\nاختتامی بیلنس: ${state(closing)}\nمکمل کھاتہ ایپ میں محفوظ ہے۔`;wa(c.phone,msg)}
 
 // Daily Progress: independent work records; no customer or ledger dependency.
@@ -784,13 +958,13 @@ function clearDailyWorkForm(){
   document.getElementById('dailyDetail').value='';
   document.getElementById('dailyAmount').value='';
 }
-function saveDailyWork(){
+async function saveDailyWork(){
   const id=document.getElementById('dailyWorkId').value;
   const date=document.getElementById('dailyEntryDate').value;
   const detail=document.getElementById('dailyDetail').value.trim();
   const amount=Number(document.getElementById('dailyAmount').value);
   if(!date||!detail||!(amount>0)||!Number.isFinite(amount)){
-    alert('کام کی تاریخ، تفصیل اور درست رقم درج کریں۔');return;
+    await appAlert('کام کی تاریخ، تفصیل اور درست رقم درج کریں۔');return;
   }
   const old=dailyWork.find(x=>String(x.id)===String(id));
   const item={id:id||uid('dw'),detail,date,amount,created:old?.created||Date.now(),updated:Date.now()};
@@ -799,7 +973,7 @@ function saveDailyWork(){
   persist();clearDailyWorkForm();
   document.getElementById('dailyFilterDate').value=date;
   renderDailyProgress();
-  alert(old?'روزانہ کام تبدیل ہوگیا۔':'روزانہ کام محفوظ ہوگیا۔');
+  await appAlert(old?'روزانہ کام تبدیل ہوگیا۔':'روزانہ کام محفوظ ہوگیا۔');
 }
 function editDailyWork(id){
   const x=dailyWork.find(v=>String(v.id)===String(id));if(!x)return;
@@ -809,9 +983,9 @@ function editDailyWork(id){
   document.getElementById('dailyAmount').value=Number(x.amount||0);
   document.querySelector('#dailyWork .daily-entry-card').scrollIntoView({behavior:'smooth',block:'start'});
 }
-function deleteDailyWork(id){
+async function deleteDailyWork(id){
   const x=dailyWork.find(v=>String(v.id)===String(id));if(!x)return;
-  if(!confirm('یہ روزانہ کام حذف کر دیں؟'))return;
+  if(!await appConfirm('یہ روزانہ کام حذف کر دیں؟'))return;
   dailyWork=dailyWork.filter(v=>String(v.id)!==String(id));
   tombstones.push({id,kind:'dailyWork',deletedAt:Date.now()});
   persist();renderDailyProgress();
@@ -836,8 +1010,8 @@ async function exportData(){
   try{
     const blob=new Blob([JSON.stringify(makeBackupObject(),null,2)],{type:'application/json'});
     await shareFileBlob(blob,'abid-farooq-cnc-backup-'+today()+'.json','application/json','Abid Farooq CNC مکمل بیک اپ','ایپ کا مکمل JSON بیک اپ');
-    alert('بیک اپ فائل شیئر کرنے کے لیے تیار ہے۔ Android شیئر مینو میں محفوظ کرنے کی جگہ منتخب کریں۔');
-  }catch(e){console.error('Backup export failed:',e);alert('بیک اپ فائل شیئر نہیں ہو سکی: '+(e.message||'نامعلوم مسئلہ'))}
+    await appAlert('بیک اپ فائل شیئر کرنے کے لیے تیار ہے۔ Android شیئر مینو میں محفوظ کرنے کی جگہ منتخب کریں۔');
+  }catch(e){console.error('Backup export failed:',e);await appAlert('بیک اپ فائل شیئر نہیں ہو سکی: '+(e.message||'نامعلوم مسئلہ'))}
 }
 async function savePreImportSafetyBackup(){
   const json=JSON.stringify(makeBackupObject()),bridge=window.CNCNativeShare;
@@ -867,7 +1041,7 @@ async function importData(event){
     const parsed=JSON.parse(text),incoming=Array.isArray(parsed)?{bills:parsed}:parsed;
     if(!incoming||!Array.isArray(incoming.bills)||!incoming.bills.every(x=>x&&x.id!==undefined&&x.id!==null))throw Error('بیک اپ میں بلوں کی فہرست یا بل ID درست نہیں۔');
     for(const key of ['customers','transactions','tombstones','dailyWork'])if(incoming[key]!==undefined&&(!Array.isArray(incoming[key])||!incoming[key].every(x=>x&&x.id!==undefined&&x.id!==null)))throw Error('بیک اپ کا '+key+' ریکارڈ درست نہیں۔');
-    if(!confirm('Import موجودہ ریکارڈ حذف نہیں کرے گا؛ صرف نئی IDs شامل ہوں گی۔ پہلے موجودہ ڈیٹا کا حفاظتی بیک اپ محفوظ ہوگا۔ جاری رکھیں؟'))return;
+    if(!await appConfirm('Import موجودہ ریکارڈ حذف نہیں کرے گا؛ صرف نئی IDs شامل ہوں گی۔ پہلے موجودہ ڈیٹا کا حفاظتی بیک اپ محفوظ ہوگا۔ جاری رکھیں؟'))return;
     const safetyLocation=await savePreImportSafetyBackup();
     const old={bills:JSON.parse(JSON.stringify(bills)),customers:JSON.parse(JSON.stringify(customers)),transactions:JSON.parse(JSON.stringify(transactions)),tombstones:JSON.parse(JSON.stringify(tombstones)),dailyWork:JSON.parse(JSON.stringify(dailyWork))};
     try{
@@ -878,14 +1052,14 @@ async function importData(event){
       for(const w of incoming.dailyWork||[])if(!dailyWork.some(x=>String(x.id)===String(w.id))){dailyWork.push(w);addedDailyWork++}
       for(const x of incoming.tombstones||[])if(!tombstones.some(y=>String(y.id)===String(x.id)))tombstones.push(x);
       migrateBills();persist();
-      alert(addedBills+' نئے بل، '+addedCustomers+' نئے کسٹمر، '+addedTransactions+' نئی کھاتہ انٹریاں اور '+addedDailyWork+' روزانہ کام شامل ہوگئے۔ موجودہ ریکارڈ محفوظ رکھا گیا۔ حفاظتی بیک اپ: '+(safetyLocation==='device'?'موبائل ایپ کے محفوظ ڈیٹا میں':'مقامی براؤزر اسٹوریج میں')+'۔');
+      await appAlert(addedBills+' نئے بل، '+addedCustomers+' نئے کسٹمر، '+addedTransactions+' نئی کھاتہ انٹریاں اور '+addedDailyWork+' روزانہ کام شامل ہوگئے۔ موجودہ ریکارڈ محفوظ رکھا گیا۔ حفاظتی بیک اپ: '+(safetyLocation==='device'?'موبائل ایپ کے محفوظ ڈیٹا میں':'مقامی براؤزر اسٹوریج میں')+'۔');
       renderBills();renderCustomers();renderReceivables();renderDailyProgress();
     }catch(err){
       bills=old.bills;customers=old.customers;transactions=old.transactions;tombstones=old.tombstones;dailyWork=old.dailyWork;
       try{persist()}catch(restoreError){console.error('Import rollback persist failed:',restoreError)}
       throw err;
     }
-  }catch(err){console.error('Backup import failed:',err);alert('بیک اپ بحال نہیں ہو سکا: '+(err.message||'فائل درست نہیں یا پڑھنے میں مسئلہ ہے۔'))}
+  }catch(err){console.error('Backup import failed:',err);await appAlert('بیک اپ بحال نہیں ہو سکا: '+(err.message||'فائل درست نہیں یا پڑھنے میں مسئلہ ہے۔'))}
   finally{if(event&&event.target)event.target.value=''}
 }
 // PIN: PBKDF2 salted hash; app-level lock.
@@ -921,14 +1095,14 @@ async function verifyPin(pin){
 async function initLock(){
   let rec=parse(PIN_KEY,null);
   if(!rec){
-    let p=prompt('پہلی بار ایپ استعمال کرنے کے لیے 4 سے 8 ہندسوں کا نیا PIN بنائیں۔');
+    let p=await appPrompt('پہلی بار ایپ استعمال کرنے کے لیے 4 سے 8 ہندسوں کا نیا PIN بنائیں۔','','number');
     if(p===null||!/^\d{4,8}$/.test(p)){
-      alert('PIN بنائے بغیر ایپ استعمال نہیں ہوسکے گی۔ دوبارہ ایپ کھولیں اور PIN بنائیں۔');
+      await appAlert('PIN بنائے بغیر ایپ استعمال نہیں ہوسکے گی۔ دوبارہ ایپ کھولیں اور PIN بنائیں۔');
       lockApp();
       return;
     }
     await setPin(p);
-    alert('PIN محفوظ ہوگیا۔ اسے یاد رکھیں۔');
+    await appAlert('PIN محفوظ ہوگیا۔ اسے یاد رکھیں۔');
   }
   lockApp();
   updateRecoveryVisibility();
@@ -1000,14 +1174,14 @@ async function recoverPin(){
   }
 }
 async function changePin(){
-  let old=prompt('موجودہ PIN درج کریں');
+  let old=await appPrompt('موجودہ PIN درج کریں','','number');
   if(old===null)return;
-  if(!(await verifyPin(old)))return alert('موجودہ PIN درست نہیں۔');
-  let n=prompt('نیا 4 سے 8 ہندسوں کا PIN درج کریں');
+  if(!(await verifyPin(old)))return await appAlert('موجودہ PIN درست نہیں۔');
+  let n=await appPrompt('نیا 4 سے 8 ہندسوں کا PIN درج کریں','','number');
   if(n===null)return;
-  if(!/^\d{4,8}$/.test(n))return alert('PIN 4 سے 8 ہندسوں کا ہونا چاہیے۔');
+  if(!/^\d{4,8}$/.test(n))return await appAlert('PIN 4 سے 8 ہندسوں کا ہونا چاہیے۔');
   await setPin(n);
-  alert('PIN تبدیل ہوگیا۔');
+  await appAlert('PIN تبدیل ہوگیا۔');
 }
 async function enableBiometric(){
   try{
@@ -1028,7 +1202,7 @@ async function testBiometric(){
   try{
     if(!window.CncBiometric)throw Error('Native biometric plugin شامل نہیں۔');
     await window.CncBiometric.authenticate();
-    alert('فنگرپرنٹ تصدیق کامیاب۔');
+    await appAlert('فنگرپرنٹ تصدیق کامیاب۔');
   }catch(e){
     bioStatus.textContent=e.message||'فنگرپرنٹ تصدیق نہیں ہوئی۔';
   }
@@ -1118,7 +1292,7 @@ window.loadCloudBackups=async()=>{
 };
 window.restoreCloudBackup=async id=>{
  if(!currentUser)return say('پہلے لاگ اِن کریں۔');
- if(!confirm('اس بیک اپ کا ریکارڈ موجودہ ریکارڈ کے ساتھ ملایا جائے گا۔ پہلے موجودہ ڈیٹا کا حفاظتی بیک اپ بنے گا۔ جاری رکھیں؟'))return;
+ if(!await appConfirm('اس بیک اپ کا ریکارڈ موجودہ ریکارڈ کے ساتھ ملایا جائے گا۔ پہلے موجودہ ڈیٹا کا حفاظتی بیک اپ بنے گا۔ جاری رکھیں؟'))return;
  try{
   if(!await createCloudBackup('manual'))return say('حفاظتی بیک اپ نہیں بن سکا؛ بحالی روک دی گئی۔');
   let ref=doc(db,'users',currentUser.uid,'workshop','data','backups',id);
@@ -1135,25 +1309,25 @@ window.firebaseLogin=async()=>{let email=authEmail.value.trim(),password=authPas
 window.firebaseRecoverPin=async()=>{
   let verifiedUser=currentUser;
   if(verifiedUser){
-    let password=prompt('اپنے ورکشاپ اکاؤنٹ کا موجودہ پاس ورڈ درج کریں');
+    let password=await appPrompt('اپنے ورکشاپ اکاؤنٹ کا موجودہ پاس ورڈ درج کریں','','password');
     if(password===null)throw Error('عمل منسوخ ہوگیا۔');
     await reauthenticateWithCredential(
       verifiedUser,
       EmailAuthProvider.credential(verifiedUser.email,password)
     );
   }else{
-    let email=prompt('اپنے پہلے سے بنے ہوئے ورکشاپ اکاؤنٹ کی ای میل درج کریں');
+    let email=await appPrompt('اپنے پہلے سے بنے ہوئے ورکشاپ اکاؤنٹ کی ای میل درج کریں','','email');
     if(email===null||!email.trim())throw Error('ای میل درج نہیں کی گئی۔');
-    let password=prompt('اپنے ورکشاپ اکاؤنٹ کا پاس ورڈ درج کریں');
+    let password=await appPrompt('اپنے ورکشاپ اکاؤنٹ کا پاس ورڈ درج کریں','','password');
     if(password===null||!password)throw Error('پاس ورڈ درج نہیں کیا گیا۔');
     let result=await signInWithEmailAndPassword(auth,email.trim(),password);
     verifiedUser=result.user;
   }
-  let p=prompt('نیا 4 سے 8 ہندسوں کا PIN درج کریں');
+  let p=await appPrompt('نیا 4 سے 8 ہندسوں کا PIN درج کریں','','number');
   if(p===null)throw Error('عمل منسوخ ہوگیا۔');
   if(!/^\d{4,8}$/.test(p))throw Error('نیا PIN درست نہیں۔');
   await window.setPinForRecovery(p);
-  alert('PIN محفوظ طریقے سے بحال ہوگیا۔');
+  await appAlert('PIN محفوظ طریقے سے بحال ہوگیا۔');
 };
 window.firebaseLogout=async()=>{try{await signOut(auth);say('آپ لاگ آؤٹ ہوگئے۔ مقامی ریکارڈ محفوظ ہیں۔')}catch(e){say(e.message)}};window.firebaseSyncNow=async()=>{if(!currentUser)return say('پہلے اکاؤنٹ میں لاگ اِن کریں۔');await uploadData(localData())};
 onAuthStateChanged(auth,async user=>{currentUser=user;if(stopWatch){stopWatch();stopWatch=null}if(!user){say('لاگ اِن نہیں۔ آف لائن ریکارڈ اسی موبائل میں محفوظ ہیں۔');return}say('لاگ اِن ہوگیا: '+user.email+' — ڈیٹا لوڈ ہورہا ہے۔');let ref=doc(db,'users',user.uid,'workshop','data');try{let snap=await getDoc(ref);if(snap.exists()){syncing=true;window.mergeCloudData(snap.data());syncing=false;await uploadData(localData())}else await uploadData(localData());await createCloudBackup('auto');stopWatch=onSnapshot(ref,s=>{if(s.exists()&&!syncing){syncing=true;window.mergeCloudData(s.data());syncing=false;say('آن لائن سنک فعال ہے: '+user.email)}},e=>say('سنک کی خرابی: '+e.message))}catch(e){syncing=false;say('ڈیٹا لوڈ نہیں ہوا: '+e.message+' — Firestore Rules چیک کریں۔')}});window.addEventListener('online',()=>{if(currentUser){uploadData(localData());createCloudBackup('auto')}});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&currentUser&&navigator.onLine)createCloudBackup('auto')});
