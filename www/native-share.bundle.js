@@ -535,19 +535,92 @@
     }
   });
 
-  // node_modules/@capacitor/share/dist/esm/definitions.js
+  // node_modules/@capacitor/app/dist/esm/definitions.js
   var init_definitions = __esm({
+    "node_modules/@capacitor/app/dist/esm/definitions.js"() {
+    }
+  });
+
+  // node_modules/@capacitor/app/dist/esm/web.js
+  var web_exports = {};
+  __export(web_exports, {
+    AppWeb: () => AppWeb
+  });
+  var AppWeb;
+  var init_web = __esm({
+    "node_modules/@capacitor/app/dist/esm/web.js"() {
+      init_dist();
+      AppWeb = class extends WebPlugin {
+        constructor() {
+          super();
+          this.handleVisibilityChange = () => {
+            const data = {
+              isActive: document.hidden !== true
+            };
+            this.notifyListeners("appStateChange", data);
+            if (document.hidden) {
+              this.notifyListeners("pause", null);
+            } else {
+              this.notifyListeners("resume", null);
+            }
+          };
+          document.addEventListener("visibilitychange", this.handleVisibilityChange, false);
+        }
+        exitApp() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async getInfo() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async getLaunchUrl() {
+          return { url: "" };
+        }
+        async getState() {
+          return { isActive: document.hidden !== true };
+        }
+        async minimizeApp() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async toggleBackButtonHandler() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async toggleEdgeGestureHandler() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async getAppLanguage() {
+          return {
+            value: navigator.language.split("-")[0].toLowerCase()
+          };
+        }
+      };
+    }
+  });
+
+  // node_modules/@capacitor/app/dist/esm/index.js
+  var App;
+  var init_esm = __esm({
+    "node_modules/@capacitor/app/dist/esm/index.js"() {
+      init_dist();
+      init_definitions();
+      App = registerPlugin("App", {
+        web: () => Promise.resolve().then(() => (init_web(), web_exports)).then((m) => new m.AppWeb())
+      });
+    }
+  });
+
+  // node_modules/@capacitor/share/dist/esm/definitions.js
+  var init_definitions2 = __esm({
     "node_modules/@capacitor/share/dist/esm/definitions.js"() {
     }
   });
 
   // node_modules/@capacitor/share/dist/esm/web.js
-  var web_exports = {};
-  __export(web_exports, {
+  var web_exports2 = {};
+  __export(web_exports2, {
     ShareWeb: () => ShareWeb
   });
   var ShareWeb;
-  var init_web = __esm({
+  var init_web2 = __esm({
     "node_modules/@capacitor/share/dist/esm/web.js"() {
       init_dist();
       ShareWeb = class extends WebPlugin {
@@ -575,12 +648,12 @@
 
   // node_modules/@capacitor/share/dist/esm/index.js
   var Share;
-  var init_esm = __esm({
+  var init_esm2 = __esm({
     "node_modules/@capacitor/share/dist/esm/index.js"() {
       init_dist();
-      init_definitions();
+      init_definitions2();
       Share = registerPlugin("Share", {
-        web: () => Promise.resolve().then(() => (init_web(), web_exports)).then((m) => new m.ShareWeb())
+        web: () => Promise.resolve().then(() => (init_web2(), web_exports2)).then((m) => new m.ShareWeb())
       });
     }
   });
@@ -638,7 +711,7 @@
 
   // node_modules/@capacitor/filesystem/dist/esm/definitions.js
   var Directory, Encoding;
-  var init_definitions2 = __esm({
+  var init_definitions3 = __esm({
     "node_modules/@capacitor/filesystem/dist/esm/definitions.js"() {
       (function(Directory2) {
         Directory2["Documents"] = "DOCUMENTS";
@@ -660,8 +733,8 @@
   });
 
   // node_modules/@capacitor/filesystem/dist/esm/web.js
-  var web_exports2 = {};
-  __export(web_exports2, {
+  var web_exports3 = {};
+  __export(web_exports3, {
     FilesystemWeb: () => FilesystemWeb
   });
   function resolve(path) {
@@ -684,10 +757,10 @@
     return parent !== children && pathsA.every((value, index) => value === pathsB[index]);
   }
   var FilesystemWeb;
-  var init_web2 = __esm({
+  var init_web3 = __esm({
     "node_modules/@capacitor/filesystem/dist/esm/web.js"() {
       init_dist();
-      init_definitions2();
+      init_definitions3();
       FilesystemWeb = class _FilesystemWeb extends WebPlugin {
         constructor() {
           super(...arguments);
@@ -1234,15 +1307,173 @@
 
   // node_modules/@capacitor/filesystem/dist/esm/index.js
   var Filesystem;
-  var init_esm2 = __esm({
+  var init_esm3 = __esm({
     "node_modules/@capacitor/filesystem/dist/esm/index.js"() {
       init_dist();
       init_synapse();
-      init_definitions2();
+      init_definitions3();
       Filesystem = registerPlugin("Filesystem", {
-        web: () => Promise.resolve().then(() => (init_web2(), web_exports2)).then((m) => new m.FilesystemWeb())
+        web: () => Promise.resolve().then(() => (init_web3(), web_exports3)).then((m) => new m.FilesystemWeb())
       });
       f();
+    }
+  });
+
+  // node_modules/@capawesome/capacitor-file-picker/dist/esm/web.js
+  var FilePickerWeb;
+  var init_web4 = __esm({
+    "node_modules/@capawesome/capacitor-file-picker/dist/esm/web.js"() {
+      init_dist();
+      FilePickerWeb = class extends WebPlugin {
+        constructor() {
+          super(...arguments);
+          this.ERROR_PICK_FILE_CANCELED = "pickFiles canceled.";
+        }
+        async checkPermissions() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async convertHeicToJpeg(_options) {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async convertRawToJpeg(_options) {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async copyFile(_options) {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async pickFiles(options) {
+          const pickedFiles = await this.openFilePicker(options);
+          if (!pickedFiles) {
+            throw new Error(this.ERROR_PICK_FILE_CANCELED);
+          }
+          const result = {
+            files: []
+          };
+          for (const pickedFile of pickedFiles) {
+            const file = {
+              blob: pickedFile,
+              modifiedAt: pickedFile.lastModified,
+              mimeType: this.getMimeTypeFromUrl(pickedFile),
+              name: this.getNameFromUrl(pickedFile),
+              path: void 0,
+              size: this.getSizeFromUrl(pickedFile),
+              webPath: URL.createObjectURL(pickedFile)
+            };
+            if (options === null || options === void 0 ? void 0 : options.readData) {
+              file.data = await this.getDataFromFile(pickedFile);
+            }
+            result.files.push(file);
+          }
+          return result;
+        }
+        async pickDirectory() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async pickImages(options) {
+          return this.pickFiles(Object.assign({ types: ["image/*"] }, options));
+        }
+        async pickMedia(options) {
+          return this.pickFiles(Object.assign({ types: ["image/*", "video/*"] }, options));
+        }
+        async pickVideos(options) {
+          return this.pickFiles(Object.assign({ types: ["video/*"] }, options));
+        }
+        async requestPermissions(_options) {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async openFilePicker(options) {
+          var _a;
+          const accept = ((_a = options === null || options === void 0 ? void 0 : options.types) === null || _a === void 0 ? void 0 : _a.join(",")) || "";
+          const limit = (options === null || options === void 0 ? void 0 : options.limit) === void 0 ? 0 : options.limit;
+          return new Promise((resolve2) => {
+            let onChangeFired = false;
+            const input = document.createElement("input");
+            input.type = "file";
+            input.accept = accept;
+            input.multiple = limit === 0;
+            const hasCancelEvent = "oncancel" in input;
+            const onChangeHandler = () => {
+              onChangeFired = true;
+              removeAllListeners();
+              const files = Array.from(input.files || []);
+              resolve2(files);
+            };
+            const onCancelHandler = () => {
+              removeAllListeners();
+              resolve2(void 0);
+            };
+            const onFocusHandler = async () => {
+              await this.wait(500);
+              if (onChangeFired) {
+                return;
+              }
+              removeAllListeners();
+              resolve2(void 0);
+            };
+            const removeAllListeners = () => {
+              input.removeEventListener("change", onChangeHandler);
+              if (hasCancelEvent) {
+                input.removeEventListener("cancel", onCancelHandler);
+              } else {
+                window.removeEventListener("focus", onFocusHandler);
+              }
+            };
+            input.addEventListener("change", onChangeHandler, { once: true });
+            if (hasCancelEvent) {
+              input.addEventListener("cancel", onCancelHandler, { once: true });
+            } else {
+              window.addEventListener("focus", onFocusHandler, { once: true });
+            }
+            input.click();
+          });
+        }
+        async getDataFromFile(file) {
+          return new Promise((resolve2, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => {
+              const result = typeof reader.result === "string" ? reader.result : "";
+              const splittedResult = result.split("base64,");
+              const base64 = splittedResult[1] || "";
+              resolve2(base64);
+            };
+            reader.onerror = (error) => {
+              reject(error);
+            };
+          });
+        }
+        getNameFromUrl(file) {
+          return file.name;
+        }
+        getMimeTypeFromUrl(file) {
+          return file.type;
+        }
+        getSizeFromUrl(file) {
+          return file.size;
+        }
+        async wait(delayMs) {
+          return new Promise((resolve2) => setTimeout(resolve2, delayMs));
+        }
+      };
+    }
+  });
+
+  // node_modules/@capawesome/capacitor-file-picker/dist/esm/definitions.js
+  var init_definitions4 = __esm({
+    "node_modules/@capawesome/capacitor-file-picker/dist/esm/definitions.js"() {
+    }
+  });
+
+  // node_modules/@capawesome/capacitor-file-picker/dist/esm/index.js
+  var FilePicker;
+  var init_esm4 = __esm({
+    "node_modules/@capawesome/capacitor-file-picker/dist/esm/index.js"() {
+      init_dist();
+      init_web4();
+      init_definitions4();
+      FilePicker = registerPlugin("FilePicker", {
+        web: () => new FilePickerWeb()
+      });
     }
   });
 
@@ -1251,7 +1482,15 @@
     "native-share.js"() {
       init_esm();
       init_esm2();
-      window.CNCNativeShare = { Share, Filesystem, Directory };
+      init_esm3();
+      init_esm4();
+      window.CNCNativeShare = {
+        Share,
+        Filesystem,
+        Directory,
+        FilePicker,
+        App
+      };
     }
   });
   require_native_share();
