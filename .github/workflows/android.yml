@@ -8,33 +8,28 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '24'
-
       - name: Install npm packages
         run: npm ci
-
+      - name: Bundle native PNG sharing bridge
+        run: npx esbuild native-share.js --bundle --format=iife --outfile=www/native-share.bundle.js
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools'
-
       - name: Install Android SDK packages
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-
       - name: Prepare permanent signing key
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -48,10 +43,8 @@ jobs:
           chmod 600 "$KEY_PATH"
           echo "ANDROID_KEYSTORE_PATH=$KEY_PATH" >> "$GITHUB_ENV"
           echo "ANDROID_KEY_ALIAS=abidfarooq" >> "$GITHUB_ENV"
-
       - name: Sync Capacitor
         run: npx cap sync android
-
       - name: Build signed Release APK
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -59,14 +52,12 @@ jobs:
           chmod +x android/gradlew
           cd android
           ./gradlew assembleRelease
-
       - name: Verify APK signature
         run: |
           APK="android/app/build/outputs/apk/release/app-release.apk"
           test -f "$APK"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | tee /tmp/apk-cert.txt
           grep -qi "1a89dfa65f253fcea75c2c5435b031cc492dfcbd5f6250dc2cefc5cece6b91ba" /tmp/apk-cert.txt
-
       - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:

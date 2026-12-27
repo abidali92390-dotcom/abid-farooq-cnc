@@ -12,7 +12,7 @@ header{background:#b42318;color:#fff}
 header h1{font-weight:900}
 nav button.active{background:#fff1b8!important;color:#713f12!important;border:1px solid #e6c65c}
 nav button{transition:background .2s}
-#customerSuggestions:empty{display:none} .customer-suggestions{border:1px solid #ccd3da;border-radius:8px;margin-top:5px;overflow:hidden;background:#fff}.customer-suggestions button{display:block;width:100%;text-align:right;border-radius:0;background:#f5f7fa;color:#173b70;border-bottom:1px solid #ddd}.customer-suggestions button small{display:block;font-weight:400;color:#555}#billPreview #previewContent,#billPreview #previewContent *{color:#c00!important;font-weight:700!important}
+#customerSuggestions:empty{display:none} .customer-suggestions{border:1px solid #ccd3da;border-radius:8px;margin-top:5px;overflow:hidden;background:#fff}.customer-suggestions button{display:block;width:100%;text-align:right;border-radius:0;background:#f5f7fa;color:#173b70;border-bottom:1px solid #ddd}.customer-suggestions button small{display:block;font-weight:400;color:#555}
 
 /* ===== ABID FAROOQ CNC PROFESSIONAL BLUE THEME ===== */
 :root{
@@ -39,7 +39,7 @@ td,th{border-color:#d7e3f2}
 .negative{color:#bd3030!important}
 .billhead{border-bottom-color:#173f7a}
 .billfoot{border-top-color:#9bbbe8;color:#667085}
-#billPreview #previewContent,#billPreview #previewContent *{color:#c00!important;font-weight:700!important}
+
 /* ===== END PROFESSIONAL THEME ===== */
 
 
@@ -71,6 +71,195 @@ td,th{border-color:#d7e3f2}
 @media print{#billPreview #previewContent .invoice-paper{border:0;max-width:none;padding:8mm}#billPreview #previewContent .invoice-strip{-webkit-print-color-adjust:exact;print-color-adjust:exact}#billPreview #previewContent th{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 /* ===== END PAPER INVOICE BOOK UPDATE ===== */
 
+
+/* ===== PRINTED INVOICE BOOK STYLE: approved white/blue/red layout ===== */
+#billPreview #previewContent,#billPreview #previewContent *{box-sizing:border-box}
+#billPreview #previewContent .invoice-paper{background:#fff!important;color:#bd3030!important;border:2px solid #173f7a!important;border-radius:0!important;padding:26px!important;max-width:850px!important;margin:0 auto!important;font-family:Tahoma,"Noto Nastaliq Urdu",Arial,sans-serif!important}
+#billPreview #previewContent .invoice-head{border-bottom:4px double #173f7a!important;padding:5px 0 14px!important;text-align:center!important}
+#billPreview #previewContent .invoice-brand{font-size:30px;color:#bd3030!important;font-weight:900!important}
+#billPreview #previewContent .invoice-subbrand{font-size:25px;color:#173f7a!important;font-weight:900!important}
+#billPreview #previewContent .invoice-type{font-size:18px;color:#173f7a!important;margin-top:5px}
+#billPreview #previewContent .invoice-strip{background:#173f7a!important;color:#fff!important;text-align:center;padding:9px;margin:12px 0 16px}
+#billPreview #previewContent .invoice-meta{display:flex;justify-content:space-between;gap:15px;margin:12px 0 18px;color:#bd3030!important;line-height:2}
+#billPreview #previewContent .invoice-meta b{color:#173f7a!important}
+#billPreview #previewContent .invoice-items{width:100%;border-collapse:collapse;table-layout:fixed}
+#billPreview #previewContent .invoice-items th{background:#e8f0fc!important;color:#173f7a!important;border:1.5px solid #173f7a!important;text-align:center;padding:12px 7px}
+#billPreview #previewContent .invoice-items td{color:#bd3030!important;border:1px solid #9bbbe8!important;padding:12px 8px;text-align:center;vertical-align:middle}
+#billPreview #previewContent .invoice-items td:nth-child(2){text-align:right}
+#billPreview #previewContent .invoice-total{max-width:390px;margin:18px 0 0 auto;border:1px solid #9bbbe8;padding:9px 13px}
+#billPreview #previewContent .invoice-total div{display:flex;justify-content:space-between;padding:8px 4px;border-bottom:1px solid #d7e3f2;color:#bd3030!important}
+#billPreview #previewContent .invoice-total b{color:#173f7a!important}
+#billPreview #previewContent .invoice-total .invoice-balance{border-bottom:0;font-size:18px}
+#billPreview #previewContent .invoice-sign{display:flex;justify-content:space-between;gap:15px;margin-top:35px;padding-top:14px;border-top:1px solid #9bbbe8;color:#173f7a!important}
+#billPreview #previewContent .invoice-thanks{text-align:center;color:#173f7a!important;margin-top:20px;font-weight:800}
+@media(max-width:600px){#billPreview #previewContent .invoice-paper{padding:12px!important}#billPreview #previewContent .invoice-meta{font-size:13px}}
+@media print{#billPreview #previewContent .invoice-paper{border:0!important;max-width:none!important;padding:8mm!important}}
+/* ===== END APPROVED INVOICE BOOK STYLE ===== */
+
+
+/* ===== CUSTOMER AND PAYMENT PREMIUM DESIGN ===== */
+#customers, #receivables, #ledger {
+  border:1px solid #c8d9f0;
+  border-radius:17px;
+  background:linear-gradient(145deg,#ffffff 0%,#f3f7ff 100%);
+  box-shadow:0 5px 18px rgba(23,63,122,.08);
+}
+#customers > h2, #receivables > h2, #ledger > h2 {
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:13px 15px;
+  border-radius:12px;
+  color:#173f7a;
+  background:linear-gradient(100deg,#e8f1ff,#fff 70%);
+  border-right:5px solid #bd3030;
+  overflow:hidden;
+}
+#customers > h2:before,
+#receivables > h2:before,
+#ledger > h2:before {
+  content:"";
+  display:inline-block;
+  flex:0 0 34px;
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  background:
+    radial-gradient(circle at center,#fff 0 24%,transparent 26%),
+    conic-gradient(#173f7a 0 25%,#bd3030 25% 50%,#d6a52a 50% 75%,#173f7a 75%);
+  box-shadow:0 2px 8px #173f7a30;
+}
+#customers .stat, #receivables .stat, #ledger .stat {
+  border:1px solid #d5e2f4;
+  border-radius:13px;
+  background:linear-gradient(145deg,#edf4ff,#fff);
+  box-shadow:0 2px 7px #173f7a0c;
+}
+#customers .stat strong, #receivables .stat strong,
+#ledger .stat strong {color:#173f7a}
+#customers .customer-card, #receivables .customer-card {
+  border:1px solid #d5e2f4;
+  border-right:4px solid #173f7a;
+  border-radius:13px;
+  background:#fff;
+  box-shadow:0 3px 10px #173f7a0d;
+  padding:14px;
+  transition:box-shadow .2s,border-color .2s;
+}
+#customers .customer-card:nth-child(even),
+#receivables .customer-card:nth-child(even) {
+  border-right-color:#bd3030;
+}
+#customers .customer-card h3,
+#receivables .customer-card h3 {color:#173f7a}
+#customers .customer-card .positive,
+#receivables .customer-card .positive {
+  color:#bd3030!important;
+  font-weight:900;
+  background:#fff3f2;
+  border-radius:8px;
+  padding:8px 10px;
+}
+#ledger .panel {
+  border:1px solid #d5e2f4;
+  border-top:3px solid #173f7a;
+  border-radius:13px;
+  box-shadow:0 3px 10px #173f7a0b;
+}
+#ledger button:not(.secondary):not(.light):not(.danger) {
+  background:linear-gradient(135deg,#173f7a,#285da0);
+}
+#ledger button.secondary {
+  border:1px solid #b9cce8;
+}
+#ledger button.danger {background:#bd3030}
+#ledger .actions button:first-child {position:relative;display:inline-flex;align-items:center;gap:8px}
+#ledger .actions button:first-child:before {
+  content:"";display:inline-block;flex:0 0 22px;width:22px;height:22px;border-radius:50%;
+  background:radial-gradient(circle,#fff 0 22%,transparent 24%),conic-gradient(#fff 0 25%,#e9a0a0 25% 50%,#fff 50% 75%,#d7e6ff 75%);
+  border:1px solid #ffffffb0;box-shadow:0 0 0 2px #ffffff35;
+}
+
+#customers .badge, #receivables .badge {
+  background:#e8f0fc;
+  color:#173f7a;
+  border:1px solid #cbdcf2;
+}
+#customers .field input, #receivables .field input,
+#ledger input, #ledger select {
+  border-color:#c8d8ed;
+  border-radius:9px;
+}
+#customers .field input:focus, #ledger input:focus,
+#ledger select:focus {
+  outline:2px solid #b9cdec;
+  border-color:#173f7a;
+}
+/* ===== END CUSTOMER AND PAYMENT DESIGN ===== */
+
+
+/* Redesigned PIN lock screen */
+.redesigned-lock {
+  width: min(88vw, 360px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 30px 24px;
+}
+.redesigned-lock #pinInput {
+  width: 100%;
+  min-height: 58px;
+  text-align: center;
+  direction: ltr;
+  letter-spacing: 10px;
+  font-size: 25px;
+  border: 2px solid #2457a7;
+  border-radius: 15px;
+  background: #fff;
+  color: #172554;
+  box-sizing: border-box;
+}
+.fingerprint-btn {
+  width: 70px;
+  height: 70px;
+  border: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #2457a7;
+  background: linear-gradient(145deg,#eef5ff,#d8e7ff);
+  box-shadow: 0 5px 18px rgba(25,75,150,.18);
+  cursor: pointer;
+}
+.fingerprint-btn svg {
+  width: 43px;
+  height: 43px;
+}
+.fingerprint-btn:active {
+  transform: scale(.96);
+}
+.redesigned-lock #recoverPinBtn {
+  margin-top: 4px;
+}
+.redesigned-lock #pinError {
+  margin: 0;
+  text-align: center;
+}
+
+
+/* Lock screen: show status above PIN, never below fingerprint icon. */
+.redesigned-lock #pinError {
+  order: -1;
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  text-align: center;
+}
+
 </style>
 </head>
 <body>
@@ -85,11 +274,28 @@ td,th{border-color:#d7e3f2}
 <section id="customers" class="panel hidden"><h2>کسٹمرز کے مستقل کھاتے</h2><p class="notice">ہر کسٹمر کا اپنا مستقل کھاتہ ہے۔ کسٹمر کے نام اور موبائل نمبر سے پرانے بل اسی کھاتے میں منتقل کیے جائیں گے۔</p><div class="summary"><div class="stat"><small>کل بل</small><strong id="countBills">0</strong></div><div class="stat"><small>کل بلوں کی رقم</small><strong id="sumTotal">0</strong></div><div class="stat"><small>کسٹمر سے وصولی</small><strong id="sumReceived">0</strong></div><div class="stat"><small>نیٹ بقایا</small><strong id="sumBalance">0</strong></div></div><div class="field" style="margin-top:12px"><label>کسٹمر تلاش کریں</label><input id="searchCustomers" class="search" oninput="renderCustomers()" placeholder="نام یا موبائل"></div><div id="customerRows"></div></section>
 <section id="receivables" class="panel hidden"><h2>جو پیسے لینے ہیں</h2><p class="notice">یہاں صرف ان کسٹمرز کی فہرست ہے جن کے ذمے رقم باقی ہے۔</p><div id="receivableRows"></div></section>
 <section id="ledger" class="panel hidden"><h2 id="ledgerTitle">کسٹمر کھاتہ</h2><div id="ledgerSummary" class="summary"></div><div class="actions no-print"><button onclick="openTxn('receipt')">پیسے وصول کریں</button><button class="secondary" onclick="openTxn('payment')">پیسے ادا کریں</button><button class="light" onclick="shareSevenDays()">آخری 7 دن WhatsApp</button><button onclick="shareReceivableReminder()">WhatsApp بقایا یاددہانی</button><button class="secondary" onclick="show('customers')">واپس</button></div><div class="panel" style="margin-top:13px;background:#f8fafc"><h3 style="margin:0 0 10px">نئی کھاتہ انٹری</h3><input type="hidden" id="txnId"><div class="grid"><div class="field"><label>قسم</label><select id="txnType"><option value="receipt">پیسے وصول کریں — کسٹمر سے رقم ملی</option><option value="payment">پیسے ادا کریں — کسٹمر کو رقم دی</option></select></div><div class="field"><label>رقم (روپے)</label><input id="txnAmount" type="number" min="0.01" step="0.01"></div><div class="field"><label>تاریخ اور وقت</label><input id="txnDate" type="datetime-local"></div><div class="field"><label>تفصیل / نوٹ</label><input id="txnNote" placeholder="مثلاً ایڈوانس، واپسی، ادائیگی"></div></div><div class="actions"><button onclick="saveTxn()">انٹری محفوظ کریں</button><button class="secondary" onclick="clearTxn()">صاف کریں</button></div></div><h3>مکمل کھاتہ</h3><div class="tablewrap"><table><thead><tr><th>تاریخ / وقت</th><th>تفصیل</th><th>وصولی</th><th>ادائیگی</th><th>بیلنس</th><th>اختیارات</th></tr></thead><tbody id="txnRows"></tbody></table></div></section>
-<section id="backup" class="panel hidden"><h2>مکمل بیک اپ اور بحالی</h2><p class="notice">بیک اپ میں پرانے بل، کسٹمر کھاتے، تمام وصولیاں اور ادائیگیاں شامل ہوں گی۔ نئی فائل محفوظ جگہ پر رکھیں۔ Import موجودہ ریکارڈ کو مٹائے بغیر ID کے مطابق ریکارڈ ملائے گا۔</p><div class="actions"><button onclick="exportData()">موبائل میں بیک اپ Export کریں</button><label class="btn light" for="importFile">موبائل بیک اپ Import کریں</label><input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)"><button onclick="window.createCloudBackup?.()">ابھی آن لائن بیک اپ بنائیں</button><button class="secondary" onclick="window.loadCloudBackups?.()">آن لائن بیک اپ فہرست</button></div><h3>محفوظ آن لائن بیک اپ</h3><div id="cloudBackupList" class="notice">آن لائن اکاؤنٹ میں لاگ اِن کرکے فہرست دیکھیں۔</div></section>
+<section id="backup" class="panel hidden"><h2>مکمل بیک اپ اور بحالی</h2><p class="notice">بیک اپ میں پرانے بل، کسٹمر کھاتے، تمام وصولیاں اور ادائیگیاں شامل ہوں گی۔ نئی فائل محفوظ جگہ پر رکھیں۔ Import موجودہ ریکارڈ کو مٹائے بغیر ID کے مطابق ریکارڈ ملائے گا۔</p><div class="actions"><button onclick="exportData()">موبائل میں بیک اپ Export کریں</button><button class="light" onclick="importData()">موبائل بیک اپ Import کریں</button><input id="importFile" type="file" accept=".json,application/json,application/octet-stream" class="hidden" onchange="importData(event)"><button onclick="window.createCloudBackup?.()">ابھی آن لائن بیک اپ بنائیں</button><button class="secondary" onclick="window.loadCloudBackups?.()">آن لائن بیک اپ فہرست</button></div><h3>محفوظ آن لائن بیک اپ</h3><div id="cloudBackupList" class="notice">آن لائن اکاؤنٹ میں لاگ اِن کرکے فہرست دیکھیں۔</div></section>
 <section id="security" class="panel hidden"><h2>PIN اور سکیورٹی</h2><p class="notice">PIN لاک ایپ کھلنے اور دوبارہ سامنے آنے پر کام کرے گا۔ PIN موبائل میں hash کی صورت محفوظ ہوگا۔ اگر فنگرپرنٹ کی سہولت فعال نہ ہو تو PIN استعمال کریں۔</p><div class="actions"><button onclick="changePin()">PIN تبدیل کریں</button><button class="secondary" onclick="enableBiometric()">فنگرپرنٹ فعال کریں</button><button class="light" onclick="testBiometric()">فنگرپرنٹ چیک کریں</button></div><p id="bioStatus" class="notice">فنگرپرنٹ کے لیے native Android biometric plugin انسٹال ہونا ضروری ہے۔</p></section>
 <section id="billPreview" class="panel hidden"><div class="no-print actions"><button onclick="shareBill(currentPreview)">WhatsApp پر شیئر کریں</button><button class="secondary" onclick="window.print()">پرنٹ / PDF</button><button class="secondary" onclick="show('records')">واپس</button></div><div id="previewContent"></div></section>
 </main>
-<div id="lockOverlay" class="overlay hidden"><div class="lockbox"><h2 id="lockTitle">ایپ لاک ہے</h2><p id="lockMessage">اپنا PIN درج کریں</p><input id="pinInput" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••"><div class="actions"><button id="pinSubmit" onclick="submitPin()">کھولیں</button><button id="pinBio" class="secondary hidden" onclick="unlockBiometric()">فنگرپرنٹ</button><button class="light" onclick="recoverPin()">PIN بھول گئے؟</button></div><p id="pinError" class="notice"></p></div></div>
+<div id="lockOverlay" class="overlay hidden">
+  <div class="lockbox redesigned-lock">
+    <input id="pinInput" type="password" inputmode="numeric"
+      maxlength="8" autocomplete="off" placeholder="••••"
+      aria-label="PIN درج کریں">
+    <button id="pinBio" class="fingerprint-btn hidden" type="button"
+      aria-label="فنگرپرنٹ سے کھولیں" onclick="unlockBiometric()">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M32 7C18 7 8 17 8 31M32 15c-10 0-17 7-17 17M32 23c-6 0-10 4-10 10 0 9-2 16-6 22M32 31c-2 0-3 2-3 4 0 10-2 17-5 23M32 7c14 0 24 10 24 24 0 8-1 16-4 23M32 15c10 0 17 7 17 17 0 8-1 15-3 21M32 23c6 0 10 4 10 10 0 8-1 14-3 20M32 31c2 0 3 2 3 4 0 7-1 13-2 18"
+          fill="none" stroke="currentColor" stroke-width="3"
+          stroke-linecap="round"/>
+      </svg>
+    </button>
+    <button id="recoverPinBtn" class="light hidden"
+      type="button" onclick="recoverPin()">PIN بھول گئے؟</button>
+    <p id="pinError" class="notice" role="status"></p>
+  </div>
+</div>
 <div id="txnOverlay" class="overlay hidden"><div class="lockbox"><h2 id="txnOverlayTitle">کھاتہ انٹری</h2><p id="txnOverlayText">رقم درج کریں</p><button class="secondary" onclick="document.getElementById('txnOverlay').classList.add('hidden')">بند کریں</button></div></div>
 <script>
 'use strict';
@@ -134,10 +340,34 @@ function editBill(id){let b=bills.find(x=>x.id===id);if(!b)return;show('new');ed
 function deleteBill(id){let b=bills.find(x=>x.id===id);if(!b||!confirm(`بل نمبر ${b.no} حذف کر دیں؟ متعلقہ خودکار کھاتہ اندراج بھی ختم ہوگا۔`))return;bills=bills.filter(x=>x.id!==id);tombstones.push({id,kind:'bill',deletedAt:Date.now()});migrateBills();persist();renderBills();renderCustomers()}
 function billText(b){let items=billItemsFrom(b);return `فاروق اینڈ سنز CNC مشین ورکس\\nبل نمبر: ${b.no}\\nتاریخ: ${b.date}\\nکسٹمر: ${b.customer}\\nموبائل: ${b.phone||'-'}\\n\\n${items.map((x,i)=>(i+1)+'۔ '+x.detail+' | تعداد: '+x.qty+' | ریٹ: '+money(x.rate)+' | رقم: '+money(x.amount)+' روپے').join('\\n')}\\n\\nکل رقم: ${money(b.total)} روپے\\nوصول شدہ: ${money(b.received)} روپے\\nبقایا: ${money(Number(b.total)-Number(b.received))} روپے\\nشکریہ`}
 function wa(phoneNum,text){let p=String(phoneNum||'').replace(/\\D/g,'');if(p.startsWith('0'))p='92'+p.slice(1);if(!p){alert('اس کسٹمر کا موبائل نمبر محفوظ نہیں۔');return}window.open('https://wa.me/'+p+'?text='+encodeURIComponent(text),'_blank')}
-function invoiceMarkup(b){let items=billItemsFrom(b),rows=items.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.detail)}</td><td>${money(x.qty)}</td><td>${money(x.rate)}</td><td>${money(x.amount)}</td></tr>`).join('');return `<div class="invoice-paper" dir="rtl"><div class="invoice-head"><div style="font-size:25px;font-weight:900">فاروق اینڈ سنز</div><div style="font-size:20px;font-weight:800">CNC مشین ورکس</div><div>بل / رسید</div></div><div class="invoice-strip">جدید CNC مشین کے ذریعے بہترین معیار کا کام، جدید ڈیزائن، بہترین کوالٹی اور مناسب قیمت</div><div class="invoice-meta"><div><b>کسٹمر:</b> ${esc(b.customer)}<br><b>موبائل:</b> ${esc(b.phone||'—')}</div><div><b>بل نمبر:</b> ${esc(b.no)}<br><b>تاریخ:</b> ${esc(b.date)}</div></div><table><thead><tr><th style="width:7%">نمبر</th><th style="width:43%">تفصیل</th><th style="width:13%">تعداد</th><th style="width:17%">ریٹ</th><th style="width:20%">رقم</th></tr></thead><tbody>${rows}</tbody></table><div class="invoice-total"><div><b>کل رقم</b><span>${money(b.total)} روپے</span></div><div><b>وصول شدہ</b><span>${money(b.received)} روپے</span></div><div><b>بقایا</b><span>${money(Number(b.total)-Number(b.received))} روپے</span></div></div><div class="invoice-sign"><span>دستخط: __________________</span><span>فاروق اینڈ سنز CNC مشین ورکس</span></div><div class="invoice-thanks">آپ کے اعتماد کا شکریہ</div></div>`}
+function invoiceMarkup(b){let items=billItemsFrom(b),rows=items.map(x=>`<tr><td>${money(x.qty)}</td><td>${esc(x.detail)}</td><td>${money(x.rate)}</td><td>${money(x.amount)}</td></tr>`).join('');return `<div class="invoice-paper" dir="rtl"><div class="invoice-head"><div class="invoice-brand">فاروق اینڈ سنز</div><div class="invoice-subbrand">CNC مشین ورکس</div><div class="invoice-type">بل / رسید</div></div><div class="invoice-strip">معیار، اعتماد اور جدید ٹیکنالوجی</div><div class="invoice-meta"><div><b>کسٹمر کا نام:</b> <span>${esc(b.customer)}</span><br><b>موبائل نمبر:</b> <span>${esc(b.phone||'—')}</span></div><div><b>بل نمبر:</b> <span>${esc(b.no)}</span><br><b>تاریخ:</b> <span>${esc(b.date)}</span></div></div><table class="invoice-items"><thead><tr><th style="width:14%">تعداد</th><th style="width:42%">تفصیل / ڈیزائن</th><th style="width:20%">ریٹ (روپے)</th><th style="width:24%">رقم (روپے)</th></tr></thead><tbody>${rows}</tbody></table><div class="invoice-total"><div><b>کل رقم:</b><span>${money(b.total)} روپے</span></div><div><b>وصول شدہ رقم:</b><span>${money(b.received)} روپے</span></div><div class="invoice-balance"><b>بقایا رقم:</b><span>${money(Number(b.total)-Number(b.received))} روپے</span></div></div><div class="invoice-sign"><span>دستخط: __________________</span><span>فاروق اینڈ سنز CNC مشین ورکس</span></div><div class="invoice-thanks">آپ کے تعاون کا شکریہ!</div></div>`}
 function previewBill(id){let b=bills.find(x=>x.id===id);if(!b)return;currentPreview=id;previewContent.innerHTML=invoiceMarkup(b);show('billPreview')}
-async function shareBill(id){let b=bills.find(x=>x.id===id);if(!b)return;let phoneNum=String(b.phone||'').replace(/\\D/g,'');if(!phoneNum){alert('اس کسٹمر کا موبائل نمبر محفوظ نہیں۔');return}try{let blob=await createInvoicePng(b);let file=new File([blob],`Bill-${b.no}.png`,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:`بل نمبر ${b.no}`,text:`${b.customer} — بل نمبر ${b.no}`});return}alert('اس موبائل/براؤزر میں تصویر براہِ راست شیئر نہیں ہو سکی۔ اب WhatsApp پر بل کی تفصیل بطور متن کھلے گی۔');wa(b.phone,billText(b))}catch(e){if(e&&e.name==='AbortError')return;console.error(e);wa(b.phone,billText(b))}}
-async function createInvoicePng(b){let items=billItemsFrom(b),canvas=document.createElement('canvas'),scale=2,w=1000,rowH=58,top=350,h=top+items.length*rowH+330;canvas.width=w*scale;canvas.height=h*scale;let c=canvas.getContext('2d');c.scale(scale,scale);c.fillStyle='#fff';c.fillRect(0,0,w,h);c.direction='rtl';c.textAlign='center';c.fillStyle='#173f7a';c.font='bold 42px Tahoma,Arial';c.fillText('فاروق اینڈ سنز',w/2,62);c.font='bold 34px Tahoma,Arial';c.fillText('CNC مشین ورکس',w/2,108);c.font='24px Tahoma,Arial';c.fillText('بل / رسید',w/2,146);c.fillStyle='#173f7a';c.fillRect(35,170,w-70,48);c.fillStyle='#fff';c.font='bold 20px Tahoma,Arial';c.fillText('جدید CNC مشین کے ذریعے بہترین معیار کا کام، جدید ڈیزائن، بہترین کوالٹی اور مناسب قیمت',w/2,201);c.fillStyle='#bd3030';c.textAlign='right';c.font='bold 23px Tahoma,Arial';c.fillText('کسٹمر: '+b.customer,w-55,260);c.fillText('موبائل: '+(b.phone||'—'),w-55,300);c.textAlign='left';c.fillText('بل نمبر: '+b.no,55,260);c.fillText('تاریخ: '+b.date,55,300);let y=top,cols=[55,155,570,700,835,945];c.strokeStyle='#173f7a';c.lineWidth=2;c.fillStyle='#e8f0fc';c.fillRect(35,y,w-70,rowH);c.fillStyle='#173f7a';c.font='bold 22px Tahoma,Arial';c.textAlign='center';['نمبر','تفصیل','تعداد','ریٹ','رقم'].forEach((v,i)=>c.fillText(v,(cols[i]+cols[i+1])/2,y+37));y+=rowH;items.forEach((x,i)=>{c.strokeStyle='#9bbbe8';c.strokeRect(35,y,w-70,rowH);for(let j=1;j<5;j++){c.beginPath();c.moveTo(cols[j],y);c.lineTo(cols[j],y+rowH);c.stroke()}c.fillStyle='#bd3030';c.font='21px Tahoma,Arial';c.textAlign='center';c.fillText(String(i+1),(cols[0]+cols[1])/2,y+36);c.textAlign='right';c.fillText(x.detail,cols[2]-12,y+36,cols[2]-cols[1]-24);c.textAlign='center';c.fillText(money(x.qty),(cols[2]+cols[3])/2,y+36);c.fillText(money(x.rate),(cols[3]+cols[4])/2,y+36);c.fillText(money(x.amount),(cols[4]+cols[5])/2,y+36);y+=rowH});y+=35;c.textAlign='right';c.font='bold 24px Tahoma,Arial';c.fillStyle='#173f7a';[['کل رقم',b.total],['وصول شدہ',b.received],['بقایا',Number(b.total)-Number(b.received)]].forEach((v,i)=>{c.fillText(v[0],w-90,y+i*48);c.textAlign='left';c.fillStyle='#bd3030';c.fillText(money(v[1])+' روپے',620,y+i*48);c.textAlign='right';c.fillStyle='#173f7a'});c.strokeStyle='#9bbbe8';c.beginPath();c.moveTo(45,h-95);c.lineTo(w-45,h-95);c.stroke();c.font='bold 20px Tahoma,Arial';c.fillText('دستخط: __________________',w-55,h-48);c.textAlign='center';c.fillText('آپ کے اعتماد کا شکریہ',w/2,h-12);return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG بنانے میں مسئلہ آیا۔')),'image/png'))}
+async function shareBill(id){let b=bills.find(x=>x.id===id);if(!b)return;try{let blob=await createInvoicePng(b);await sharePng(blob,`Farooq-Sons-Bill-${b.no}.png`,`بل نمبر ${b.no}`,`${b.customer} — بل نمبر ${b.no}`)}catch(e){console.error('Bill PNG share failed:',e);alert('بل کی PNG تیار یا شیئر نہیں ہو سکی: '+(e.message||'نامعلوم مسئلہ'))}}
+function blobToBase64(blob){return new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=()=>reject(Error('تصویر فائل میں تبدیل نہیں ہو سکی۔'));r.readAsDataURL(blob)})}
+async function shareFileBlob(blob,fileName,mimeType,title,textValue){
+  if(!blob || blob.type!==mimeType || blob.size<20) throw Error('درست فائل تیار نہیں ہوئی۔');
+  const native=window.CNCNativeShare,fs=native&&native.Filesystem,sh=native&&native.Share,dir=native&&native.Directory;
+  if(fs&&sh&&dir){
+    const uniqueName=Date.now()+'-'+String(fileName).replace(/[^a-zA-Z0-9._-]/g,'_');
+    const data=await blobToBase64(blob);
+    const saved=await fs.writeFile({path:uniqueName,data,directory:dir.Cache,recursive:true});
+    let uri=saved&&saved.uri;
+    if(!uri&&fs.getUri){const result=await fs.getUri({path:uniqueName,directory:dir.Cache});uri=result&&result.uri}
+    if(!uri) throw Error('فائل محفوظ ہوگئی لیکن Android شیئر URI نہیں ملا۔');
+    return await sh.share({title,text:textValue,files:[uri],dialogTitle:'فائل شیئر کریں'});
+  }
+  if(navigator.share&&navigator.canShare){
+    const file=new File([blob],fileName,{type:mimeType});
+    if(navigator.canShare({files:[file]})) return await navigator.share({files:[file],title,text:textValue});
+  }
+  throw Error('Android فائل شیئر دستیاب نہیں۔ فائل کو ٹیکسٹ یا عام ڈاؤن لوڈ کے متبادل کے طور پر نہیں بھیجا گیا۔');
+}
+async function sharePng(blob,fileName,title,textValue){
+  if(!blob||blob.type!=='image/png'||blob.size<100) throw Error('درست PNG تصویر تیار نہیں ہوئی۔');
+  return shareFileBlob(blob,fileName,'image/png',title,textValue);
+}
+
+async function createInvoicePng(b){let items=billItemsFrom(b),scale=2,w=1000,rowH=66,top=360,h=top+items.length*rowH+360,canvas=document.createElement('canvas');canvas.width=w*scale;canvas.height=h*scale;let c=canvas.getContext('2d');if(!c)throw Error('Canvas دستیاب نہیں۔');c.scale(scale,scale);c.fillStyle='#fff';c.fillRect(0,0,w,h);c.strokeStyle='#173f7a';c.lineWidth=3;c.strokeRect(22,22,w-44,h-44);c.direction='rtl';c.textAlign='center';c.fillStyle='#173f7a';c.font='bold 46px Tahoma,Arial';c.fillText('فاروق اینڈ سنز',w/2,78);c.font='bold 36px Tahoma,Arial';c.fillText('CNC مشین ورکس',w/2,126);c.font='bold 25px Tahoma,Arial';c.fillText('بل / رسید',w/2,166);c.strokeStyle='#173f7a';c.lineWidth=4;c.beginPath();c.moveTo(48,190);c.lineTo(w-48,190);c.stroke();c.fillStyle='#173f7a';c.fillRect(45,207,w-90,48);c.fillStyle='#fff';c.font='bold 23px Tahoma,Arial';c.fillText('معیار، اعتماد اور جدید ٹیکنالوجی',w/2,239);c.fillStyle='#bd3030';c.font='bold 24px Tahoma,Arial';c.textAlign='right';c.fillText('کسٹمر کا نام: '+(b.customer||''),w-60,305);c.fillText('موبائل نمبر: '+(b.phone||'—'),w-60,345);c.textAlign='left';c.fillText('بل نمبر: '+b.no,60,305);c.fillText('تاریخ: '+b.date,60,345);let y=top,cols=[45,165,365,770,955];c.fillStyle='#e8f0fc';c.fillRect(45,y,w-90,rowH);c.strokeStyle='#173f7a';c.lineWidth=2;c.strokeRect(45,y,w-90,rowH);for(let j=1;j<4;j++){c.beginPath();c.moveTo(cols[j],y);c.lineTo(cols[j],y+rowH);c.stroke()}c.fillStyle='#173f7a';c.font='bold 23px Tahoma,Arial';c.textAlign='center';['رقم (روپے)','ریٹ (روپے)','تفصیل / ڈیزائن','تعداد'].forEach((v,i)=>c.fillText(v,(cols[i]+cols[i+1])/2,y+42));y+=rowH;items.forEach(x=>{c.strokeStyle='#9bbbe8';c.strokeRect(45,y,w-90,rowH);for(let j=1;j<4;j++){c.beginPath();c.moveTo(cols[j],y);c.lineTo(cols[j],y+rowH);c.stroke()}c.fillStyle='#bd3030';c.font='bold 22px Tahoma,Arial';c.textAlign='center';c.fillText(money(x.amount),(cols[0]+cols[1])/2,y+42);c.fillText(money(x.rate),(cols[1]+cols[2])/2,y+42);c.textAlign='right';c.fillText(x.detail,cols[3]-12,y+42,cols[3]-cols[2]-24);c.textAlign='center';c.fillText(money(x.qty),(cols[3]+cols[4])/2,y+42);y+=rowH});y+=34;c.textAlign='right';c.font='bold 27px Tahoma,Arial';[['کل رقم:',b.total],['وصول شدہ رقم:',b.received],['بقایا رقم:',Number(b.total)-Number(b.received)]].forEach((v,i)=>{c.fillStyle='#173f7a';c.fillText(v[0],w-75,y+i*52);c.textAlign='left';c.fillStyle='#bd3030';c.fillText(money(v[1])+' روپے',590,y+i*52);c.textAlign='right'});let footer=h-100;c.strokeStyle='#9bbbe8';c.beginPath();c.moveTo(48,footer);c.lineTo(w-48,footer);c.stroke();c.fillStyle='#173f7a';c.font='bold 22px Tahoma,Arial';c.textAlign='right';c.fillText('دستخط: __________________',w-60,h-55);c.textAlign='center';c.fillText('آپ کے تعاون کا شکریہ!',w/2,h-55);return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG بنانے میں مسئلہ آیا۔')),'image/png'))}
 
 function renderReceivables(){
  migrateBills();
@@ -145,23 +375,62 @@ function renderReceivables(){
  let el=document.getElementById('receivableRows');
  el.innerHTML=list.map(x=>'<div class="customer-card"><h3>'+esc(x.c.name)+'</h3><div class="muted">'+esc(x.c.phone||'موبائل درج نہیں')+'</div><p class="positive">بقایا: Rs '+money(x.bal)+'</p><div class="actions"><button onclick="openLedger(\''+x.c.id+'\')">مکمل کھاتہ کھولیں</button><button class="secondary" onclick="activeCustomerId=\''+x.c.id+'\';shareReceivableReminder()">WhatsApp یاددہانی</button></div></div>').join('')||'<div class="empty">اس وقت کسی کسٹمر سے رقم وصول کرنا باقی نہیں۔</div>';
 }
-function shareReceivableReminder(){
- let c=customers.find(x=>x.id===activeCustomerId);
- if(!c)return;
- let bal=netBalance(c.id);
- if(bal<=0){alert('اس کسٹمر کے ذمے کوئی بقایا رقم نہیں۔');return}
- let jobs=bills.filter(b=>b.customerId===c.id).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
- let reductions=transactions.filter(t=>t.customerId===c.id&&t.type!=='charge').reduce((n,t)=>n+Number(t.amount||0),0);
- let lines=[],i=1;
- for(let b of jobs){
-  let gross=Math.max(0,Number(b.total)||0);
-  let left=Math.max(0,gross-reductions);
-  reductions-=Math.min(gross,reductions);
-  if(left>0){lines.push(i+'۔ '+(billItemsFrom(b).map(x=>x.detail).join('، ')||'CNC کام')+' — '+money(left)+' روپے — '+(b.date||'تاریخ درج نہیں'));i++}
- }
- if(!lines.length)lines.push('کھاتے کا بقایا — '+money(bal)+' روپے');
- let msg='السلام علیکم!\n\nمحترم کسٹمر، آپ کے ذمہ درج ذیل رقم بقایا ہے:\n\n'+lines.join('\n\n')+'\n\nکل بقایا رقم: '+money(bal)+' روپے\n\nبراہِ کرم اپنی سہولت کے مطابق بقایا رقم درج ذیل ایزی پیسہ اکاؤنٹ میں جمع کروا دیں:\n\nایزی پیسہ اکاؤنٹ نمبر: 03105792390\n\nاکاؤنٹ ہولڈر: عابد علی\n\nرقم جمع کروانے کے بعد مہربانی فرما کر ادائیگی کا اسکرین شاٹ واٹس ایپ پر شیئر کر دیں۔\n\nآپ کے تعاون کا بہت شکریہ!\n\nفاروق اینڈ سنز CNC مشین ورکس';
- wa(c.phone,msg);
+function buildReceivableReminder(customer){
+  const bal=netBalance(customer.id);
+  const jobs=bills.filter(b=>b.customerId===customer.id).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||Number(a.no)-Number(b.no));
+  let reductions=transactions.filter(t=>t.customerId===customer.id&&t.type!=='charge').reduce((n,t)=>n+Math.max(0,Number(t.amount)||0),0);
+  const lines=[];let i=1;
+  for(const bill of jobs){
+    for(const item of billItemsFrom(bill)){
+      const gross=Math.max(0,Number(item.amount)||0);
+      const applied=Math.min(gross,reductions);reductions-=applied;
+      const left=Math.max(0,gross-applied);
+      if(left>0){
+        const detail=String(item.detail||bill.detail||'CNC کام').trim();
+        lines.push(i+'۔ '+detail+' — '+money(left)+' روپے — '+(bill.date||'تاریخ درج نہیں'));i++;
+      }
+    }
+  }
+  if(!lines.length&&bal>0) lines.push('کھاتے کا بقایا — '+money(bal)+' روپے — تاریخ درج نہیں');
+  const message='السلام علیکم!\n\nمحترم کسٹمر، آپ کے ذمہ درج ذیل رقم بقایا ہے:\n\n'+lines.join('\n\n')+
+    '\n\nکل بقایا رقم: '+money(bal)+' روپے\n\nبراہِ کرم اپنی سہولت کے مطابق بقایا رقم درج ذیل ایزی پیسہ اکاؤنٹ میں جمع کروا دیں:\n\nایزی پیسہ اکاؤنٹ نمبر: 03105792390\n\nاکاؤنٹ ہولڈر: عابد علی\n\nرقم جمع کروانے کے بعد مہربانی فرما کر ادائیگی کا اسکرین شاٹ واٹس ایپ پر شیئر کر دیں۔\n\nآپ کے تعاون کا بہت شکریہ!\n\nفاروق اینڈ سنز CNC مشین ورکس';
+  return {balance:bal,lines,message};
+}
+async function shareReceivableReminder(){
+  const customer=customers.find(x=>x.id===activeCustomerId);if(!customer)return;
+  const reminder=buildReceivableReminder(customer);
+  if(reminder.balance<=0){alert('اس کسٹمر کے ذمے کوئی بقایا رقم نہیں۔');return}
+  try{
+    const blob=await createReminderPng(customer,reminder.message);
+    await sharePng(blob,'Farooq-Sons-Payment-Reminder.png','بقایا رقم کی یاددہانی',customer.name+' — بقایا '+money(reminder.balance)+' روپے');
+  }catch(e){console.error('Reminder PNG share failed:',e);alert('یاددہانی کی PNG تیار یا شیئر نہیں ہو سکی: '+(e.message||'نامعلوم مسئلہ'))}
+}
+async function createReminderPng(customer,message){
+  const w=1000,scale=2,lineH=48,wrapChars=47;
+  function wrap(value,max){
+    const words=String(value).split(/\s+/),out=[];let line='';
+    for(const word of words){const test=line?line+' '+word:word;if(test.length>max&&line){out.push(line);line=word}else line=test}
+    if(line)out.push(line);return out;
+  }
+  const body=[];
+  for(const raw of String(message||'').split('\n')){if(!raw.trim()){body.push('');continue}body.push(...wrap(raw,wrapChars))}
+  const bodyHeight=body.reduce((n,line)=>n+(line?lineH:24),0),h=300+bodyHeight+95;
+  const canvas=document.createElement('canvas');canvas.width=w*scale;canvas.height=h*scale;
+  const c=canvas.getContext('2d');if(!c)throw Error('Canvas دستیاب نہیں۔');
+  c.scale(scale,scale);c.fillStyle='#fff';c.fillRect(0,0,w,h);c.strokeStyle='#173f7a';c.lineWidth=3;c.strokeRect(22,22,w-44,h-44);
+  c.direction='rtl';c.textAlign='center';c.fillStyle='#173f7a';c.font='bold 43px Tahoma,Arial';c.fillText('فاروق اینڈ سنز',w/2,78);
+  c.font='bold 34px Tahoma,Arial';c.fillText('CNC مشین ورکس',w/2,123);c.font='bold 27px Tahoma,Arial';c.fillText('بقایا رقم کی یاددہانی',w/2,168);
+  c.strokeStyle='#173f7a';c.lineWidth=4;c.beginPath();c.moveTo(55,192);c.lineTo(w-55,192);c.stroke();
+  c.textAlign='right';c.font='bold 25px Tahoma,Arial';c.fillStyle='#173f7a';c.fillText('کسٹمر: '+String(customer.name||''),w-65,235);
+  let y=285;
+  for(const line of body){
+    if(!line){y+=24;continue}
+    const total=line.startsWith('کل بقایا رقم:'),account=line.startsWith('ایزی پیسہ اکاؤنٹ نمبر:')||line.startsWith('اکاؤنٹ ہولڈر:');
+    c.fillStyle=total?'#bd3030':'#173f7a';c.font=total?'bold 30px Tahoma,Arial':account?'bold 24px Tahoma,Arial':'bold 23px Tahoma,Arial';
+    c.textAlign='right';c.fillText(line,w-68,y,w-136);y+=lineH;
+  }
+  c.strokeStyle='#9bbbe8';c.beginPath();c.moveTo(55,h-65);c.lineTo(w-55,h-65);c.stroke();
+  return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('یاددہانی PNG بنانے میں مسئلہ آیا۔')),'image/png'));
 }
 
 function renderCustomers(){migrateBills();let s=norm(searchCustomers.value),list=customers.filter(c=>!s||norm(c.name+' '+c.phone).includes(s)).sort((a,b)=>a.name.localeCompare(b.name,'ur'));customerRows.innerHTML=list.map(c=>{let bal=netBalance(c.id),count=bills.filter(b=>b.customerId===c.id).length;let state=bal>0?`کسٹمر نے ہمیں دینے ہیں: Rs ${money(bal)}`:bal<0?`ہم نے کسٹمر کو دینے ہیں: Rs ${money(-bal)}`:'حساب برابر ہے';return `<div class="customer-card"><h3>${esc(c.name)} <span class="badge">${count} بل</span></h3><div class="muted">${esc(c.phone||'موبائل درج نہیں')}</div><p class="${bal>0?'positive':bal<0?'negative':''}">${state}</p><div class="actions"><button onclick="openLedger('${c.id}')">کھاتہ کھولیں</button><button class="secondary" onclick="editCustomer('${c.id}')">کسٹمر معلومات</button></div></div>`}).join('')||'<div class="empty">کسٹمر ریکارڈ موجود نہیں۔</div>';countBills.textContent=bills.length;sumTotal.textContent=money(bills.reduce((s,b)=>s+Number(b.total||0),0));sumReceived.textContent=money(bills.reduce((s,b)=>s+Number(b.received||0),0));sumBalance.textContent=money(customers.reduce((s,c)=>s+netBalance(c.id),0))}
@@ -175,22 +444,241 @@ function saveTxn(){let c=customers.find(x=>x.id===activeCustomerId),amount=Numbe
 function editTxn(id){let t=transactions.find(x=>x.id===id);if(!t)return;txnId.value=t.id;txnType.value=t.type;txnAmount.value=t.amount;txnDate.value=dateTimeLocal(new Date(t.timestamp));txnNote.value=t.note||'';document.querySelector('#ledger .panel').scrollIntoView({behavior:'smooth'})}
 function deleteTxn(id){let t=transactions.find(x=>x.id===id);if(!t||t.system)return;if(!confirm('یہ کھاتہ انٹری حذف کر دیں؟'))return;transactions=transactions.filter(x=>x.id!==id);tombstones.push({id,kind:'transaction',deletedAt:Date.now()});persist();renderLedger()}
 function shareSevenDays(){let c=customers.find(x=>x.id===activeCustomerId);if(!c)return;let end=Date.now(),start=end-7*24*60*60*1000,list=transactions.filter(t=>t.customerId===c.id).sort((a,b)=>a.timestamp-b.timestamp),opening=list.filter(t=>t.timestamp<start).reduce((s,t)=>s+(t.type==='charge'?t.amount:-t.amount),0),period=list.filter(t=>t.timestamp>=start&&t.timestamp<=end),closing=opening+period.reduce((s,t)=>s+(t.type==='charge'?t.amount:-t.amount),0);let line=period.map(t=>`${new Date(t.timestamp).toLocaleString('en-PK')} | ${typeLabel(t.type)} | Rs ${money(t.amount)} | ${t.note||''}`).join('\n')||'اس مدت میں کوئی انٹری نہیں۔';let state=n=>n>0?`کسٹمر نے ہمیں دینے ہیں Rs ${money(n)}`:n<0?`ہم نے کسٹمر کو دینے ہیں Rs ${money(-n)}`:'حساب برابر';let msg=`فاروق اینڈ سنز CNC مشین ورکس\nکسٹمر کھاتہ: ${c.name}\nموبائل: ${c.phone||'-'}\nمدت: گزشتہ 7 دن\nابتدائی بیلنس: ${state(opening)}\n\n${line}\n\nاختتامی بیلنس: ${state(closing)}\nمکمل کھاتہ ایپ میں محفوظ ہے۔`;wa(c.phone,msg)}
-function exportData(){let data={app:'Abid Farooq CNC',version:2,exportedAt:new Date().toISOString(),bills,customers,transactions,tombstones};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='abid-farooq-cnc-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);let ib=Array.isArray(d)?d:d.bills;if(!Array.isArray(ib))throw Error('invalid');let add=0;for(let b of ib){if(b&&b.id&&!bills.some(x=>x.id===b.id)){bills.push(b);add++}}for(let c of (d.customers||[]))if(c?.id&&!customers.some(x=>x.id===c.id))customers.push(c);for(let t of (d.transactions||[]))if(t?.id&&!transactions.some(x=>x.id===t.id))transactions.push(t);for(let x of (d.tombstones||[]))if(x?.id&&!tombstones.some(y=>y.id===x.id))tombstones.push(x);migrateBills();persist();alert(`${add} نئے بل اور دستیاب کھاتہ ریکارڈ بحال ہوگئے۔`);renderBills();renderCustomers()}catch(err){alert('یہ درست بیک اپ فائل نہیں ہے۔')}e.target.value=''};r.readAsText(f)}
-// PIN: PBKDF2 salted hash; app-level lock only, not a replacement for device/Firebase security.
-const enc=new TextEncoder();async function hashPin(pin,salt){let key=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveBits']);let bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:Uint8Array.from(atob(salt),c=>c.charCodeAt(0)),iterations:180000,hash:'SHA-256'},key,256);return btoa(String.fromCharCode(...new Uint8Array(bits)))}
-function randomSalt(){let a=crypto.getRandomValues(new Uint8Array(16));return btoa(String.fromCharCode(...a))}
-async function setPin(pin){let salt=randomSalt(),hash=await hashPin(pin,salt);localStorage.setItem(PIN_KEY,JSON.stringify({salt,hash,updatedAt:Date.now()}))}
-async function verifyPin(pin){let rec=parse(PIN_KEY,null);if(!rec)return false;return (await hashPin(pin,rec.salt))===rec.hash}
-async function initLock(){let rec=parse(PIN_KEY,null);if(!rec){let p=prompt('پہلی بار ایپ استعمال کرنے کے لیے 4 سے 8 ہندسوں کا نیا PIN بنائیں۔');if(p===null||!/^\d{4,8}$/.test(p)){alert('PIN بنائے بغیر ایپ استعمال نہیں ہوسکے گی۔ دوبارہ ایپ کھولیں اور PIN بنائیں۔');lockApp('نیا PIN بنائیں');return}await setPin(p);alert('PIN محفوظ ہوگیا۔ اسے یاد رکھیں۔')}lockApp('ایپ لاک ہے');if(localStorage.getItem(BIO_KEY)==='1'){setTimeout(()=>{if(!appUnlocked&&window.CncBiometric)unlockBiometric()},700)}}
-function lockApp(title='ایپ لاک ہے'){appUnlocked=false;lockTitle.textContent=title;pinInput.value='';pinError.textContent='';lockOverlay.classList.remove('hidden');pinBio.classList.toggle('hidden',localStorage.getItem(BIO_KEY)!=='1')}
-let pinAutoTimer=null,pinChecking=false;async function submitPin(){if(pinChecking)return;let p=pinInput.value;if(!/^\d{4,8}$/.test(p)){pinError.textContent='4 سے 8 ہندسوں کا PIN درج کریں۔';return}pinChecking=true;try{if(await verifyPin(p)){appUnlocked=true;lockOverlay.classList.add('hidden');pinError.textContent=''}else{pinError.textContent='PIN درست نہیں۔ دوبارہ کوشش کریں۔'}}finally{pinChecking=false}}pinInput.addEventListener('input',()=>{clearTimeout(pinAutoTimer);pinError.textContent='';if(pinInput.value.length>=4)pinAutoTimer=setTimeout(()=>submitPin(),700)});pinInput.addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(pinAutoTimer);submitPin()}});
-window.setPinForRecovery=setPin;async function recoverPin(){if(!window.firebaseRecoverPin){pinError.textContent='PIN کی محفوظ بحالی کے لیے پہلے آن لائن اکاؤنٹ میں لاگ اِن ہونا ضروری ہے۔';return}try{await window.firebaseRecoverPin()}catch(e){pinError.textContent=e.message||'PIN بحال نہیں ہوا۔'}}
-async function changePin(){let old=prompt('موجودہ PIN درج کریں');if(old===null)return;if(!(await verifyPin(old)))return alert('موجودہ PIN درست نہیں۔');let n=prompt('نیا 4 سے 8 ہندسوں کا PIN درج کریں');if(n===null)return;if(!/^\d{4,8}$/.test(n))return alert('PIN 4 سے 8 ہندسوں کا ہونا چاہیے۔');await setPin(n);alert('PIN تبدیل ہوگیا۔')}
-async function enableBiometric(){try{if(!window.CncBiometric){bioStatus.textContent='فنگرپرنٹ plugin ابھی اس APK میں شامل نہیں۔ پہلے native plugin اور نیا APK بنانا ہوگا۔';return}let ok=await window.CncBiometric.check();if(!ok)throw Error('اس ڈیوائس پر فنگرپرنٹ دستیاب یا رجسٹرڈ نہیں۔');localStorage.setItem(BIO_KEY,'1');bioStatus.textContent='فنگرپرنٹ لاگ اِن فعال ہوگیا۔ PIN متبادل کے طور پر محفوظ رکھیں۔'}catch(e){bioStatus.textContent=e.message||'فنگرپرنٹ فعال نہیں ہوا۔'}}
-async function testBiometric(){try{if(!window.CncBiometric)throw Error('Native biometric plugin شامل نہیں۔');await window.CncBiometric.authenticate();alert('فنگرپرنٹ تصدیق کامیاب۔')}catch(e){bioStatus.textContent=e.message||'فنگرپرنٹ تصدیق نہیں ہوئی۔'}}
-async function unlockBiometric(){try{if(!window.CncBiometric)throw Error('فنگرپرنٹ سہولت ابھی شامل نہیں۔');await window.CncBiometric.authenticate();appUnlocked=true;lockOverlay.classList.add('hidden')}catch(e){pinError.textContent=e.message||'فنگرپرنٹ تصدیق ناکام۔ PIN استعمال کریں۔'}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&appUnlocked)lockApp();else if(document.visibilityState==='visible'&&!appUnlocked&&localStorage.getItem(BIO_KEY)==='1')setTimeout(()=>{if(!appUnlocked&&document.visibilityState==='visible')unlockBiometric()},700)});
+function makeBackupObject(){return {app:'Abid Farooq CNC',version:3,exportedAt:new Date().toISOString(),bills,customers,transactions,tombstones}}
+async function exportData(){
+  try{
+    const blob=new Blob([JSON.stringify(makeBackupObject(),null,2)],{type:'application/json'});
+    await shareFileBlob(blob,'abid-farooq-cnc-backup-'+today()+'.json','application/json','Abid Farooq CNC مکمل بیک اپ','ایپ کا مکمل JSON بیک اپ');
+    alert('بیک اپ فائل شیئر کرنے کے لیے تیار ہے۔ Android شیئر مینو میں محفوظ کرنے کی جگہ منتخب کریں۔');
+  }catch(e){console.error('Backup export failed:',e);alert('بیک اپ فائل شیئر نہیں ہو سکی: '+(e.message||'نامعلوم مسئلہ'))}
+}
+async function savePreImportSafetyBackup(){
+  const json=JSON.stringify(makeBackupObject()),bridge=window.CNCNativeShare;
+  if(bridge&&bridge.Filesystem&&bridge.Directory){
+    await bridge.Filesystem.writeFile({path:'pre-import-safety-backup-'+Date.now()+'.json',data:await blobToBase64(new Blob([json],{type:'application/json'})),directory:bridge.Directory.Data,recursive:true});
+    return 'device';
+  }
+  if(json.length>1500000) throw Error('مقامی حفاظتی بیک اپ کے لیے ڈیٹا بہت بڑا ہے؛ پہلے Native APK میں بیک اپ بنائیں۔');
+  localStorage.setItem('ABID_CNC_PREIMPORT_SAFETY_BACKUP',json);return 'browser';
+}
+async function readSelectedBackupFile(file){
+  if(!file)throw Error('کوئی فائل منتخب نہیں ہوئی۔');
+  if(typeof file.text==='function')return await file.text();
+  return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(Error('بیک اپ فائل پڑھی نہیں جا سکی۔'));reader.readAsText(file)});
+}
+async function importData(event){
+  let file=event&&event.target&&event.target.files&&event.target.files[0];
+  try{
+    let text='';
+    if(file) text=await readSelectedBackupFile(file);
+    else if(window.CNCNativeShare&&window.CNCNativeShare.FilePicker){
+      const picked=await window.CNCNativeShare.FilePicker.pickFiles({types:['application/json','application/octet-stream'],limit:1});
+      file=picked&&picked.files&&picked.files[0];if(!file)return;
+      if(!file.webPath)throw Error('منتخب فائل کا پڑھنے والا راستہ دستیاب نہیں۔');
+      const response=await fetch(file.webPath);if(!response.ok)throw Error('منتخب بیک اپ فائل نہیں پڑھی جا سکی۔');text=await response.text();
+    }else{document.getElementById('importFile').click();return}
+    const parsed=JSON.parse(text),incoming=Array.isArray(parsed)?{bills:parsed}:parsed;
+    if(!incoming||!Array.isArray(incoming.bills)||!incoming.bills.every(x=>x&&x.id!==undefined&&x.id!==null))throw Error('بیک اپ میں بلوں کی فہرست یا بل ID درست نہیں۔');
+    for(const key of ['customers','transactions','tombstones'])if(incoming[key]!==undefined&&(!Array.isArray(incoming[key])||!incoming[key].every(x=>x&&x.id!==undefined&&x.id!==null)))throw Error('بیک اپ کا '+key+' ریکارڈ درست نہیں۔');
+    if(!confirm('Import موجودہ ریکارڈ حذف نہیں کرے گا؛ صرف نئی IDs شامل ہوں گی۔ پہلے موجودہ ڈیٹا کا حفاظتی بیک اپ محفوظ ہوگا۔ جاری رکھیں؟'))return;
+    const safetyLocation=await savePreImportSafetyBackup();
+    const old={bills:JSON.parse(JSON.stringify(bills)),customers:JSON.parse(JSON.stringify(customers)),transactions:JSON.parse(JSON.stringify(transactions)),tombstones:JSON.parse(JSON.stringify(tombstones))};
+    try{
+      let addedBills=0,addedCustomers=0,addedTransactions=0;
+      for(const b of incoming.bills)if(!bills.some(x=>String(x.id)===String(b.id))){bills.push(b);addedBills++}
+      for(const c of incoming.customers||[])if(!customers.some(x=>String(x.id)===String(c.id))){customers.push(c);addedCustomers++}
+      for(const t of incoming.transactions||[])if(!transactions.some(x=>String(x.id)===String(t.id))){transactions.push(t);addedTransactions++}
+      for(const x of incoming.tombstones||[])if(!tombstones.some(y=>String(y.id)===String(x.id)))tombstones.push(x);
+      migrateBills();persist();
+      alert(addedBills+' نئے بل، '+addedCustomers+' نئے کسٹمر اور '+addedTransactions+' نئی کھاتہ انٹریاں شامل ہوگئیں۔ موجودہ ریکارڈ محفوظ رکھا گیا۔ حفاظتی بیک اپ: '+(safetyLocation==='device'?'موبائل ایپ کے محفوظ ڈیٹا میں':'مقامی براؤزر اسٹوریج میں')+'۔');
+      renderBills();renderCustomers();renderReceivables();
+    }catch(err){
+      bills=old.bills;customers=old.customers;transactions=old.transactions;tombstones=old.tombstones;
+      try{persist()}catch(restoreError){console.error('Import rollback persist failed:',restoreError)}
+      throw err;
+    }
+  }catch(err){console.error('Backup import failed:',err);alert('بیک اپ بحال نہیں ہو سکا: '+(err.message||'فائل درست نہیں یا پڑھنے میں مسئلہ ہے۔'))}
+  finally{if(event&&event.target)event.target.value=''}
+}
+// PIN: PBKDF2 salted hash; app-level lock.
+const enc=new TextEncoder();
+const ATTEMPTS_KEY='farooq_cnc_pin_wrong_attempts_v1';
+async function hashPin(pin,salt){
+  let key=await crypto.subtle.importKey('raw',enc.encode(pin),'PBKDF2',false,['deriveBits']);
+  let bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:Uint8Array.from(atob(salt),c=>c.charCodeAt(0)),iterations:180000,hash:'SHA-256'},key,256);
+  return btoa(String.fromCharCode(...new Uint8Array(bits)));
+}
+function randomSalt(){
+  let a=crypto.getRandomValues(new Uint8Array(16));
+  return btoa(String.fromCharCode(...a));
+}
+function wrongPinAttempts(){
+  return Math.max(0,Number(localStorage.getItem(ATTEMPTS_KEY)||0));
+}
+function updateRecoveryVisibility(){
+  let btn=document.getElementById('recoverPinBtn');
+  if(btn)btn.classList.toggle('hidden',wrongPinAttempts()<10);
+}
+async function setPin(pin){
+  let salt=randomSalt(),hash=await hashPin(pin,salt);
+  localStorage.setItem(PIN_KEY,JSON.stringify({salt,hash,updatedAt:Date.now()}));
+  localStorage.removeItem(ATTEMPTS_KEY);
+  updateRecoveryVisibility();
+}
+async function verifyPin(pin){
+  let rec=parse(PIN_KEY,null);
+  if(!rec)return false;
+  return (await hashPin(pin,rec.salt))===rec.hash;
+}
+async function initLock(){
+  let rec=parse(PIN_KEY,null);
+  if(!rec){
+    let p=prompt('پہلی بار ایپ استعمال کرنے کے لیے 4 سے 8 ہندسوں کا نیا PIN بنائیں۔');
+    if(p===null||!/^\d{4,8}$/.test(p)){
+      alert('PIN بنائے بغیر ایپ استعمال نہیں ہوسکے گی۔ دوبارہ ایپ کھولیں اور PIN بنائیں۔');
+      lockApp();
+      return;
+    }
+    await setPin(p);
+    alert('PIN محفوظ ہوگیا۔ اسے یاد رکھیں۔');
+  }
+  lockApp();
+  updateRecoveryVisibility();
+  if(localStorage.getItem(BIO_KEY)==='1') scheduleBiometricPrompt();
+}
+function lockApp(){
+  appUnlocked=false;
+  pinInput.value='';
+  pinError.textContent='';
+  lockOverlay.classList.remove('hidden');
+  pinBio.classList.toggle('hidden',localStorage.getItem(BIO_KEY)!=='1');
+  updateRecoveryVisibility();
+}
+let pinAutoTimer=null,pinChecking=false;
+async function submitPin(){
+  if(pinChecking)return;
+  let p=pinInput.value;
+  if(!/^\d{4,8}$/.test(p)){
+    pinError.textContent='4 سے 8 ہندسوں کا PIN درج کریں۔';
+    return;
+  }
+  pinChecking=true;
+  try{
+    if(await verifyPin(p)){
+      localStorage.removeItem(ATTEMPTS_KEY);
+      updateRecoveryVisibility();
+      appUnlocked=true;
+      lockOverlay.classList.add('hidden');
+      pinError.textContent='';
+    }else{
+      let attempts=wrongPinAttempts()+1;
+      localStorage.setItem(ATTEMPTS_KEY,String(attempts));
+      pinInput.value='';
+      pinError.textContent=attempts>=10
+        ? 'PIN درست نہیں۔ PIN بھول گئے؟ کا آپشن اب دستیاب ہے۔'
+        : 'PIN درست نہیں۔ دوبارہ کوشش کریں۔';
+      updateRecoveryVisibility();
+    }
+  }catch(e){
+    pinError.textContent='PIN کی تصدیق نہیں ہوسکی۔ دوبارہ کوشش کریں۔';
+  }finally{
+    pinChecking=false;
+  }
+}
+pinInput.addEventListener('input',()=>{
+  clearTimeout(pinAutoTimer);
+  pinError.textContent='';
+  if(pinInput.value.length>=4)
+    pinAutoTimer=setTimeout(()=>submitPin(),700);
+});
+pinInput.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    clearTimeout(pinAutoTimer);
+    submitPin();
+  }
+});
+window.setPinForRecovery=setPin;
+async function recoverPin(){
+  if(wrongPinAttempts()<10)return;
+  if(!window.firebaseRecoverPin){
+    pinError.textContent='PIN کی محفوظ بحالی کے لیے پہلے آن لائن اکاؤنٹ میں لاگ اِن ہونا ضروری ہے۔';
+    return;
+  }
+  try{
+    await window.firebaseRecoverPin();
+    updateRecoveryVisibility();
+  }catch(e){
+    pinError.textContent=e.message||'PIN بحال نہیں ہوا۔';
+  }
+}
+async function changePin(){
+  let old=prompt('موجودہ PIN درج کریں');
+  if(old===null)return;
+  if(!(await verifyPin(old)))return alert('موجودہ PIN درست نہیں۔');
+  let n=prompt('نیا 4 سے 8 ہندسوں کا PIN درج کریں');
+  if(n===null)return;
+  if(!/^\d{4,8}$/.test(n))return alert('PIN 4 سے 8 ہندسوں کا ہونا چاہیے۔');
+  await setPin(n);
+  alert('PIN تبدیل ہوگیا۔');
+}
+async function enableBiometric(){
+  try{
+    if(!window.CncBiometric){
+      bioStatus.textContent='فنگرپرنٹ plugin ابھی اس APK میں شامل نہیں۔';
+      return;
+    }
+    let ok=await window.CncBiometric.check();
+    if(!ok)throw Error('اس ڈیوائس پر فنگرپرنٹ دستیاب یا رجسٹرڈ نہیں۔');
+    localStorage.setItem(BIO_KEY,'1');
+    bioStatus.textContent='فنگرپرنٹ لاگ اِن فعال ہوگیا۔ PIN متبادل کے طور پر محفوظ رکھیں۔';
+    pinBio.classList.remove('hidden');
+  }catch(e){
+    bioStatus.textContent=e.message||'فنگرپرنٹ فعال نہیں ہوا۔';
+  }
+}
+async function testBiometric(){
+  try{
+    if(!window.CncBiometric)throw Error('Native biometric plugin شامل نہیں۔');
+    await window.CncBiometric.authenticate();
+    alert('فنگرپرنٹ تصدیق کامیاب۔');
+  }catch(e){
+    bioStatus.textContent=e.message||'فنگرپرنٹ تصدیق نہیں ہوئی۔';
+  }
+}
+let biometricPromptInProgress=false;
+async function unlockBiometric(){
+  if(biometricPromptInProgress || appUnlocked) return;
+  biometricPromptInProgress=true;
+  try{
+    if(!window.CncBiometric)throw Error('فنگرپرنٹ سہولت ابھی شامل نہیں۔');
+    await window.CncBiometric.authenticate();
+    appUnlocked=true;
+    lockOverlay.classList.add('hidden');
+    pinError.textContent='';
+  }catch(e){
+    pinError.textContent=e.message||'فنگرپرنٹ تصدیق ناکام۔ PIN استعمال کریں۔';
+  }finally{
+    biometricPromptInProgress=false;
+  }
+}
+function scheduleBiometricPrompt(){
+  setTimeout(()=>{
+    if(!appUnlocked &&
+       !biometricPromptInProgress &&
+       document.visibilityState==='visible' &&
+       localStorage.getItem(BIO_KEY)==='1' &&
+       window.CncBiometric){
+      unlockBiometric();
+    }
+  },700);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'&&appUnlocked){
+    lockApp();
+  }else if(document.visibilityState==='visible'&&!appUnlocked&&localStorage.getItem(BIO_KEY)==='1'){
+    scheduleBiometricPrompt();
+  }
+});
 // Firebase module sets these bridge functions; offline mode continues without it.
 window.registerAccount=()=>window.firebaseRegister?.();window.loginAccount=()=>window.firebaseLogin?.();window.logoutAccount=()=>window.firebaseLogout?.();window.syncNow=()=>window.firebaseSyncNow?.();
 window.mergeCloudData=(cloud)=>{if(!cloud)return;let merge=(local,remote)=>{let m=new Map(local.map(x=>[x.id,x]));(remote||[]).forEach(x=>{if(!x?.id)return;let old=m.get(x.id);if(!old||Number(x.updated||x.deletedAt||0)>Number(old.updated||old.deletedAt||0))m.set(x.id,x)});return [...m.values()]};tombstones=merge(tombstones,cloud.tombstones||[]);bills=merge(bills,cloud.bills||[]).filter(x=>!tombstones.some(t=>t.kind==='bill'&&t.id===x.id));customers=merge(customers,cloud.customers||[]);transactions=merge(transactions,cloud.transactions||[]).filter(x=>!tombstones.some(t=>t.kind==='transaction'&&t.id===x.id));migrateBills();localStorage.setItem(KEY,JSON.stringify(bills));saveData();renderBills();renderCustomers();};
@@ -256,9 +744,32 @@ window.restoreCloudBackup=async id=>{
 window.saveCloudData=data=>{if(currentUser&&navigator.onLine)uploadData(data)};
 window.firebaseRegister=async()=>{let email=authEmail.value.trim(),password=authPassword.value;if(!email||password.length<6){say('درست ای میل اور کم از کم 6 حروف کا پاس ورڈ درج کریں۔');return}try{await createUserWithEmailAndPassword(auth,email,password);say('اکاؤنٹ بن گیا۔')}catch(e){say('اکاؤنٹ نہیں بنا: '+e.message)}};
 window.firebaseLogin=async()=>{let email=authEmail.value.trim(),password=authPassword.value;if(!email||!password){say('ای میل اور پاس ورڈ درج کریں۔');return}try{await signInWithEmailAndPassword(auth,email,password)}catch(e){say('لاگ اِن نہیں ہوا: '+e.message)}};
-window.firebaseRecoverPin=async()=>{if(!currentUser)throw Error('پہلے آن لائن اکاؤنٹ میں لاگ اِن کریں۔');let password=prompt('اپنے ورکشاپ اکاؤنٹ کا پاس ورڈ درج کریں');if(password===null)throw Error('عمل منسوخ ہوگیا۔');await reauthenticateWithCredential(currentUser,EmailAuthProvider.credential(currentUser.email,password));let p=prompt('نیا 4 سے 8 ہندسوں کا PIN درج کریں');if(p===null||!/^\d{4,8}$/.test(p))throw Error('نیا PIN درست نہیں۔');await window.setPinForRecovery(p);alert('PIN محفوظ طریقے سے بحال ہوگیا۔');};
+window.firebaseRecoverPin=async()=>{
+  let verifiedUser=currentUser;
+  if(verifiedUser){
+    let password=prompt('اپنے ورکشاپ اکاؤنٹ کا موجودہ پاس ورڈ درج کریں');
+    if(password===null)throw Error('عمل منسوخ ہوگیا۔');
+    await reauthenticateWithCredential(
+      verifiedUser,
+      EmailAuthProvider.credential(verifiedUser.email,password)
+    );
+  }else{
+    let email=prompt('اپنے پہلے سے بنے ہوئے ورکشاپ اکاؤنٹ کی ای میل درج کریں');
+    if(email===null||!email.trim())throw Error('ای میل درج نہیں کی گئی۔');
+    let password=prompt('اپنے ورکشاپ اکاؤنٹ کا پاس ورڈ درج کریں');
+    if(password===null||!password)throw Error('پاس ورڈ درج نہیں کیا گیا۔');
+    let result=await signInWithEmailAndPassword(auth,email.trim(),password);
+    verifiedUser=result.user;
+  }
+  let p=prompt('نیا 4 سے 8 ہندسوں کا PIN درج کریں');
+  if(p===null)throw Error('عمل منسوخ ہوگیا۔');
+  if(!/^\d{4,8}$/.test(p))throw Error('نیا PIN درست نہیں۔');
+  await window.setPinForRecovery(p);
+  alert('PIN محفوظ طریقے سے بحال ہوگیا۔');
+};
 window.firebaseLogout=async()=>{try{await signOut(auth);say('آپ لاگ آؤٹ ہوگئے۔ مقامی ریکارڈ محفوظ ہیں۔')}catch(e){say(e.message)}};window.firebaseSyncNow=async()=>{if(!currentUser)return say('پہلے اکاؤنٹ میں لاگ اِن کریں۔');await uploadData(localData())};
 onAuthStateChanged(auth,async user=>{currentUser=user;if(stopWatch){stopWatch();stopWatch=null}if(!user){say('لاگ اِن نہیں۔ آف لائن ریکارڈ اسی موبائل میں محفوظ ہیں۔');return}say('لاگ اِن ہوگیا: '+user.email+' — ڈیٹا لوڈ ہورہا ہے۔');let ref=doc(db,'users',user.uid,'workshop','data');try{let snap=await getDoc(ref);if(snap.exists()){syncing=true;window.mergeCloudData(snap.data());syncing=false;await uploadData(localData())}else await uploadData(localData());await createCloudBackup('auto');stopWatch=onSnapshot(ref,s=>{if(s.exists()&&!syncing){syncing=true;window.mergeCloudData(s.data());syncing=false;say('آن لائن سنک فعال ہے: '+user.email)}},e=>say('سنک کی خرابی: '+e.message))}catch(e){syncing=false;say('ڈیٹا لوڈ نہیں ہوا: '+e.message+' — Firestore Rules چیک کریں۔')}});window.addEventListener('online',()=>{if(currentUser){uploadData(localData());createCloudBackup('auto')}});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&currentUser&&navigator.onLine)createCloudBackup('auto')});
 </script>
 <script src="biometric.js"></script>
+<script src="native-share.bundle.js"></script>
 </body></html>
