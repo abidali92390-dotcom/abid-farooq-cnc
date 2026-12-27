@@ -260,21 +260,110 @@ td,th{border-color:#d7e3f2}
   text-align: center;
 }
 
+
+/* ===== PROFESSIONAL HOME HEADER AND MENU ===== */
+.app-header{
+  position:relative;
+  background:#12366b!important;
+  color:#fff!important;
+  padding:17px 12px 15px;
+  text-align:center;
+  border-bottom:4px solid #bd3030;
+}
+.app-header .brand-logo{width:53px;height:53px;margin:0 auto 5px}
+.app-header .brand-logo svg{display:block;width:100%;height:100%}
+.app-header h1{
+  margin:0 0 4px;
+  color:#fff!important;
+  font-size:27px;
+  font-weight:900;
+  -webkit-text-stroke:1px #bd3030;
+  paint-order:stroke fill;
+  text-shadow:1px 2px 0 #bd3030,0 0 5px #bd3030;
+}
+.app-header p{margin:0;color:#fff!important;font-size:16px;font-weight:800}
+.app-nav{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}
+.app-nav>button{min-width:130px}
+.nav-tools{display:flex;gap:6px;margin-right:auto}
+.nav-icon{min-width:42px!important;width:42px;height:42px;padding:4px;font-size:25px;line-height:1}
+.app-menu,.global-search-box{
+  position:absolute;top:calc(100% + 5px);left:8px;z-index:15;
+  width:min(310px,calc(100vw - 20px));padding:12px;
+  background:#fff;border:1px solid #b9cce8;border-radius:12px;
+  box-shadow:0 8px 25px #172b4d30;text-align:right;
+}
+.app-menu{display:flex;flex-direction:column;gap:7px}
+.app-menu.hidden,.global-search-box.hidden{display:none!important}
+.app-menu .menu-option{width:100%;text-align:right}
+.menu-title{font-weight:900;color:#173f7a;padding:2px 4px 7px;border-bottom:1px solid #d7e3f2}
+.menu-settings{border-top:1px solid #d7e3f2;margin-top:5px;padding-top:10px}
+.menu-settings strong{display:block;color:#173f7a;font-size:13px;margin-bottom:7px}
+.menu-settings label{display:flex;align-items:center;gap:8px;padding:5px 2px;font-size:13px;color:#172b4d}
+.menu-settings input{width:17px;height:17px;accent-color:#173f7a}
+.global-search-box{display:flex;gap:6px;align-items:center}
+.global-search-box input{min-width:0;flex:1;padding:10px;border:1px solid #ccd3da;border-radius:8px;font:inherit}
+.global-search-box button{white-space:nowrap}
+@media(max-width:600px){
+ .app-header h1{font-size:25px}
+ .app-nav{justify-content:space-between}
+ .app-nav>button{min-width:0;flex:1}
+ .nav-tools{margin-right:0}
+ .app-menu,.global-search-box{left:5px;right:5px;width:auto}
+}
+/* ===== END HOME HEADER AND MENU ===== */
+
 </style>
 </head>
 <body>
-<header><h1>فاروق اینڈ سنز CNC مشین ورکس</h1><p>بلنگ، کسٹمر کھاتہ اور ورکشاپ ریکارڈ</p></header>
-<nav class="no-print">
-<button onclick="show('new')">نیا بل</button><button class="secondary" onclick="show('records')">پرانے بل</button><button class="secondary" onclick="show('customers')">کسٹمر کھاتے</button><button class="secondary" onclick="show('receivables')">جو پیسے لینے ہیں</button><button class="secondary" onclick="show('backup')">بیک اپ / بحالی</button><button class="secondary" onclick="show('accountPanel')">آن لائن اکاؤنٹ / سنک</button><button class="secondary" onclick="show('security')">PIN / سکیورٹی</button>
+<header class="app-header">
+  <div class="brand-logo" aria-hidden="true">
+    <svg viewBox="0 0 72 72" role="img">
+      <path d="M36 5l6 5 8-1 4 7 8 3 1 8 6 6-4 8 1 8-7 5-3 8-8 1-6 6-8-4-8 1-5-7-8-3-1-8-6-6 4-8-1-8 7-5 3-8 8-1z" fill="#fff" stroke="#bd3030" stroke-width="2.5"/>
+      <circle cx="36" cy="36" r="19" fill="#173f7a" stroke="#bd3030" stroke-width="2"/>
+      <circle cx="36" cy="36" r="10" fill="none" stroke="#fff" stroke-width="3"/>
+      <path d="M36 18v8M36 46v8M18 36h8M46 36h8M23 23l6 6M43 43l6 6M49 23l-6 6M29 43l-6 6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="36" cy="36" r="4" fill="#bd3030"/>
+    </svg>
+  </div>
+  <h1>فاروق اینڈ سنز</h1>
+  <p>سی این سی مشین ورکس</p>
+</header>
+<nav class="no-print app-nav">
+  <button onclick="show('new')">نیا بل</button>
+  <button class="secondary" onclick="show('customers')">کسٹمر کھاتے</button>
+  <div class="nav-tools">
+    <button type="button" class="secondary nav-icon" aria-label="تلاش" onclick="toggleGlobalSearch()">⌕</button>
+    <button type="button" class="secondary nav-icon" aria-label="مزید اختیارات" onclick="toggleAppMenu()">⋮</button>
+  </div>
+  <div id="globalSearchBox" class="global-search-box hidden">
+    <input id="globalSearchInput" type="search" placeholder="کسٹمر نام، موبائل یا بل نمبر" onkeydown="if(event.key==='Enter')runGlobalSearch()">
+    <button type="button" onclick="runGlobalSearch()">تلاش کریں</button>
+  </div>
+  <div id="appMenu" class="app-menu hidden">
+    <div class="menu-title">مزید اختیارات</div>
+    <button id="menu_records" class="secondary menu-option" onclick="show('records')">پرانے بل</button>
+    <button id="menu_receivables" class="secondary menu-option" onclick="show('receivables')">جو پیسے لینے ہیں</button>
+    <button id="menu_backup" class="secondary menu-option" onclick="show('backup')">Backup &amp; Restore</button>
+    <button id="menu_accountPanel" class="secondary menu-option" onclick="show('accountPanel')">Online Backup</button>
+    <button id="menu_security" class="secondary menu-option" onclick="show('security')">PIN / سکیورٹی</button>
+    <div class="menu-settings">
+      <strong>مینو اختیارات دکھائیں / چھپائیں</strong>
+      <label><input type="checkbox" checked onchange="setMenuOption('records',this.checked)"> پرانے بل</label>
+      <label><input type="checkbox" checked onchange="setMenuOption('receivables',this.checked)"> جو پیسے لینے ہیں</label>
+      <label><input type="checkbox" checked onchange="setMenuOption('backup',this.checked)"> Backup &amp; Restore</label>
+      <label><input type="checkbox" checked onchange="setMenuOption('accountPanel',this.checked)"> Online Backup</label>
+      <label><input type="checkbox" checked onchange="setMenuOption('security',this.checked)"> PIN / سکیورٹی</label>
+    </div>
+  </div>
 </nav>
 <main>
-<section class="panel hidden" id="accountPanel"><h2>آن لائن اکاؤنٹ اور ڈیٹا سنک</h2><p class="notice" id="syncStatus">ریکارڈ اس موبائل میں بھی محفوظ ہوگا۔ آن لائن سنک کے لیے اکاؤنٹ میں لاگ اِن کریں۔</p><div class="grid"><div class="field"><label>ای میل</label><input id="authEmail" type="email" autocomplete="username"></div><div class="field"><label>پاس ورڈ</label><input id="authPassword" type="password" autocomplete="current-password"></div></div><div class="actions"><button onclick="registerAccount()">نیا اکاؤنٹ بنائیں</button><button class="secondary" onclick="loginAccount()">لاگ اِن</button><button class="light" onclick="logoutAccount()">لاگ آؤٹ</button><button class="secondary" onclick="syncNow()">ابھی سنک کریں</button></div><p class="notice">اپنا پاس ورڈ یا تصدیقی کوڈ کسی سے شیئر نہ کریں۔ آف لائن کام جاری رہ سکتا ہے۔</p></section>
+<section class="panel hidden" id="accountPanel"><h2>Online Backup</h2><p class="notice" id="syncStatus">ریکارڈ اس موبائل میں بھی محفوظ ہوگا۔ آن لائن سنک کے لیے اکاؤنٹ میں لاگ اِن کریں۔</p><div class="grid"><div class="field"><label>ای میل</label><input id="authEmail" type="email" autocomplete="username"></div><div class="field"><label>پاس ورڈ</label><input id="authPassword" type="password" autocomplete="current-password"></div></div><div class="actions"><button onclick="registerAccount()">نیا اکاؤنٹ بنائیں</button><button class="secondary" onclick="loginAccount()">لاگ اِن</button><button class="light" onclick="logoutAccount()">لاگ آؤٹ</button><button class="secondary" onclick="syncNow()">ابھی سنک کریں</button></div><p class="notice">اپنا پاس ورڈ یا تصدیقی کوڈ کسی سے شیئر نہ کریں۔ آف لائن کام جاری رہ سکتا ہے۔</p></section>
 <section id="new" class="panel"><h2 id="formTitle">نیا بل بنائیں</h2><input type="hidden" id="editingId"><div class="grid"><div class="field"><label>بل نمبر</label><input id="billNo" readonly></div><div class="field"><label>تاریخ</label><input id="billDate" type="date"></div><div class="field"><label>کسٹمر کا نام</label><input id="customer" placeholder="کسٹمر کا نام"><div id="customerSuggestions" class="customer-suggestions"></div></div><div class="field"><label>موبائل نمبر (WhatsApp)</label><input id="phone" type="tel" inputmode="tel" dir="ltr" style="direction:ltr;text-align:left;unicode-bidi:plaintext" placeholder="03xxxxxxxxx"></div><div class="field full"><label>کام / ڈیزائن کی تفصیل — ایک بل میں متعدد کام شامل کریں</label><div class="items-toolbar"><button type="button" class="secondary" onclick="addBillItem()">+ مزید آئٹم شامل کریں</button><span class="notice">ہر کام الگ قطار میں درج کریں۔</span></div><div id="billItems" class="bill-items"></div></div><div class="field"><label>کل رقم (روپے)</label><input id="total" readonly></div><div class="field"><label>بل کے وقت وصول شدہ رقم</label><input id="received" type="number" min="0" step="0.01" value="0" oninput="calc()"></div></div><p><strong>بل کا بقایا: <span id="balance">0</span> روپے</strong></p><div class="actions"><button onclick="saveBill()">بل محفوظ کریں</button><button class="secondary" onclick="resetForm()">نیا / صاف کریں</button></div><p class="notice">بل محفوظ ہونے پر اس کی رقم خودکار طور پر کسٹمر کے کھاتے میں درج ہوگی۔</p></section>
 <section id="records" class="panel hidden"><h2>پرانے بلوں کا ریکارڈ</h2><div class="field"><label>بل نمبر، کسٹمر یا تاریخ سے تلاش کریں</label><input id="searchBills" class="search" oninput="renderBills()" placeholder="تلاش کریں"></div><div class="tablewrap"><table><thead><tr><th>بل نمبر</th><th>تاریخ</th><th>کسٹمر</th><th>کل رقم</th><th>بقایا</th><th>اختیارات</th></tr></thead><tbody id="billRows"></tbody></table></div><div id="noBills" class="empty hidden">ابھی کوئی بل محفوظ نہیں۔</div></section>
 <section id="customers" class="panel hidden"><h2>کسٹمرز کے مستقل کھاتے</h2><p class="notice">ہر کسٹمر کا اپنا مستقل کھاتہ ہے۔ کسٹمر کے نام اور موبائل نمبر سے پرانے بل اسی کھاتے میں منتقل کیے جائیں گے۔</p><div class="summary"><div class="stat"><small>کل بل</small><strong id="countBills">0</strong></div><div class="stat"><small>کل بلوں کی رقم</small><strong id="sumTotal">0</strong></div><div class="stat"><small>کسٹمر سے وصولی</small><strong id="sumReceived">0</strong></div><div class="stat"><small>نیٹ بقایا</small><strong id="sumBalance">0</strong></div></div><div class="field" style="margin-top:12px"><label>کسٹمر تلاش کریں</label><input id="searchCustomers" class="search" oninput="renderCustomers()" placeholder="نام یا موبائل"></div><div id="customerRows"></div></section>
 <section id="receivables" class="panel hidden"><h2>جو پیسے لینے ہیں</h2><p class="notice">یہاں صرف ان کسٹمرز کی فہرست ہے جن کے ذمے رقم باقی ہے۔</p><div id="receivableRows"></div></section>
 <section id="ledger" class="panel hidden"><h2 id="ledgerTitle">کسٹمر کھاتہ</h2><div id="ledgerSummary" class="summary"></div><div class="actions no-print"><button onclick="openTxn('receipt')">پیسے وصول کریں</button><button class="secondary" onclick="openTxn('payment')">پیسے ادا کریں</button><button class="light" onclick="shareSevenDays()">آخری 7 دن WhatsApp</button><button class="secondary" onclick="show('customers')">واپس</button></div><div class="panel" style="margin-top:13px;background:#f8fafc"><h3 style="margin:0 0 10px">نئی کھاتہ انٹری</h3><input type="hidden" id="txnId"><div class="grid"><div class="field"><label>قسم</label><select id="txnType"><option value="receipt">پیسے وصول کریں — کسٹمر سے رقم ملی</option><option value="payment">پیسے ادا کریں — کسٹمر کو رقم دی</option></select></div><div class="field"><label>رقم (روپے)</label><input id="txnAmount" type="number" min="0.01" step="0.01"></div><div class="field"><label>تاریخ اور وقت</label><input id="txnDate" type="datetime-local"></div><div class="field"><label>تفصیل / نوٹ</label><input id="txnNote" placeholder="مثلاً ایڈوانس، واپسی، ادائیگی"></div></div><div class="actions"><button onclick="saveTxn()">انٹری محفوظ کریں</button><button class="secondary" onclick="clearTxn()">صاف کریں</button></div></div><h3>مکمل کھاتہ</h3><div class="tablewrap"><table><thead><tr><th>تاریخ / وقت</th><th>تفصیل</th><th>وصولی</th><th>ادائیگی</th><th>بیلنس</th><th>اختیارات</th></tr></thead><tbody id="txnRows"></tbody></table></div></section>
-<section id="backup" class="panel hidden"><h2>مکمل بیک اپ اور بحالی</h2><p class="notice">بیک اپ میں پرانے بل، کسٹمر کھاتے، تمام وصولیاں اور ادائیگیاں شامل ہوں گی۔ نئی فائل محفوظ جگہ پر رکھیں۔ Import موجودہ ریکارڈ کو مٹائے بغیر ID کے مطابق ریکارڈ ملائے گا۔</p><div class="actions"><button onclick="exportData()">موبائل میں بیک اپ Export کریں</button><button class="light" onclick="importData()">موبائل بیک اپ Import کریں</button><input id="importFile" type="file" accept=".json,application/json,application/octet-stream" class="hidden" onchange="importData(event)"><button onclick="window.createCloudBackup?.()">ابھی آن لائن بیک اپ بنائیں</button><button class="secondary" onclick="window.loadCloudBackups?.()">آن لائن بیک اپ فہرست</button></div><h3>محفوظ آن لائن بیک اپ</h3><div id="cloudBackupList" class="notice">آن لائن اکاؤنٹ میں لاگ اِن کرکے فہرست دیکھیں۔</div></section>
+<section id="backup" class="panel hidden"><h2>Backup &amp; Restore</h2><p class="notice">بیک اپ میں پرانے بل، کسٹمر کھاتے، تمام وصولیاں اور ادائیگیاں شامل ہوں گی۔ نئی فائل محفوظ جگہ پر رکھیں۔ Import موجودہ ریکارڈ کو مٹائے بغیر ID کے مطابق ریکارڈ ملائے گا۔</p><div class="actions"><button onclick="exportData()">Export Backup</button><button class="light" onclick="importData()">Import Backup</button><input id="importFile" type="file" accept=".json,application/json,application/octet-stream" class="hidden" onchange="importData(event)"><button onclick="window.createCloudBackup?.()">ابھی آن لائن بیک اپ بنائیں</button><button class="secondary" onclick="window.loadCloudBackups?.()">آن لائن بیک اپ فہرست</button></div><h3>Online Backup</h3><div id="cloudBackupList" class="notice">آن لائن اکاؤنٹ میں لاگ اِن کرکے فہرست دیکھیں۔</div></section>
 <section id="security" class="panel hidden"><h2>PIN اور سکیورٹی</h2><p class="notice">PIN لاک ایپ کھلنے اور دوبارہ سامنے آنے پر کام کرے گا۔ PIN موبائل میں hash کی صورت محفوظ ہوگا۔ اگر فنگرپرنٹ کی سہولت فعال نہ ہو تو PIN استعمال کریں۔</p><div class="actions"><button onclick="changePin()">PIN تبدیل کریں</button><button class="secondary" onclick="enableBiometric()">فنگرپرنٹ فعال کریں</button><button class="light" onclick="testBiometric()">فنگرپرنٹ چیک کریں</button></div><p id="bioStatus" class="notice">فنگرپرنٹ کے لیے native Android biometric plugin انسٹال ہونا ضروری ہے۔</p></section>
 <section id="billPreview" class="panel hidden"><div class="no-print actions"><button onclick="shareBill(currentPreview)">WhatsApp پر شیئر کریں</button><button class="secondary" onclick="window.print()">پرنٹ / PDF</button><button class="secondary" onclick="show('records')">واپس</button></div><div id="previewContent"></div></section>
 </main>
@@ -313,7 +402,72 @@ function normPhone(s){return String(s||'').replace(/\D/g,'').replace(/^0/,'92')}
 function persist(){localStorage.setItem(KEY,JSON.stringify(bills));saveData();if(window.saveCloudData)window.saveCloudData(snapshot())}
 function saveData(){localStorage.setItem(DATA_KEY,JSON.stringify({customers,transactions,tombstones,updatedAt:Date.now()}))}
 function snapshot(){return {bills,customers,transactions,tombstones,updatedAt:Date.now()}}
-function show(id){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.getAttribute('onclick')===`show('${id}')`));['new','records','customers','receivables','backup','accountPanel','ledger','security','billPreview'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));if(id==='records')renderBills();if(id==='customers')renderCustomers();if(id==='receivables')renderReceivables();if(id==='ledger')renderLedger();window.scrollTo(0,0)}
+function show(id){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.getAttribute('onclick')===`show('${id}')`));['new','records','customers','receivables','backup','accountPanel','ledger','security','billPreview'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));document.getElementById('appMenu')?.classList.add('hidden');document.getElementById('globalSearchBox')?.classList.add('hidden');if(id==='records')renderBills();if(id==='customers')renderCustomers();if(id==='receivables')renderReceivables();if(id==='ledger')renderLedger();window.scrollTo(0,0)}
+
+/* ===== HOME MENU, SEARCH AND OPTION VISIBILITY ===== */
+function toggleAppMenu(){
+  document.getElementById('appMenu').classList.toggle('hidden');
+  document.getElementById('globalSearchBox').classList.add('hidden');
+}
+function toggleGlobalSearch(){
+  document.getElementById('globalSearchBox').classList.toggle('hidden');
+  document.getElementById('appMenu').classList.add('hidden');
+  if(!document.getElementById('globalSearchBox').classList.contains('hidden'))
+    document.getElementById('globalSearchInput').focus();
+}
+function setMenuOption(id,enabled){
+  const key='abidFarooqMenuOptions';
+  let opts={};
+  try{opts=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+  opts[id]=!!enabled;
+  localStorage.setItem(key,JSON.stringify(opts));
+  const item=document.getElementById('menu_'+id);
+  if(item)item.classList.toggle('hidden',!enabled);
+}
+function loadMenuOptions(){
+  const key='abidFarooqMenuOptions';
+  let opts={};
+  try{opts=JSON.parse(localStorage.getItem(key)||'{}')}catch(e){}
+  ['records','receivables','backup','accountPanel','security'].forEach(id=>{
+    const enabled=opts[id]!==false;
+    const item=document.getElementById('menu_'+id);
+    if(item)item.classList.toggle('hidden',!enabled);
+    const labels=document.querySelectorAll('.menu-settings input');
+    const index=['records','receivables','backup','accountPanel','security'].indexOf(id);
+    if(labels[index])labels[index].checked=enabled;
+  });
+}
+function runGlobalSearch(){
+  const input=document.getElementById('globalSearchInput');
+  const q=String(input.value||'').trim();
+  if(!q)return;
+  const nq=norm(q), np=normPhone(q);
+  const billMatches=bills.filter(b=>{
+    const text=norm([b.no,b.customer,b.phone,b.date].join(' '));
+    const phone=normPhone(b.phone||'');
+    return text.includes(nq)||(np.length>=5&&phone.includes(np));
+  });
+  if(billMatches.length){
+    show('records');
+    document.getElementById('searchBills').value=q;
+    if(!billMatches.some(b=>norm([b.no,b.customer,b.phone,b.date].join(' ')).includes(nq))){
+      const first=billMatches[0];
+      document.getElementById('searchBills').value=String(first.phone||first.customer||first.no);
+    }
+    renderBills();
+    return;
+  }
+  const customerMatches=customers.filter(c=>{
+    return norm(c.name+' '+(c.phone||'')).includes(nq) ||
+      (np.length>=5&&normPhone(c.phone||'').includes(np));
+  });
+  show('customers');
+  document.getElementById('searchCustomers').value=customerMatches.length?
+    (norm(customerMatches[0].name+' '+(customerMatches[0].phone||'')).includes(nq)?q:customerMatches[0].phone||customerMatches[0].name):q;
+  renderCustomers();
+}
+document.addEventListener('DOMContentLoaded',loadMenuOptions);
+
 function billItemsFrom(b){if(Array.isArray(b.items)&&b.items.length)return b.items.map(x=>({detail:String(x.detail||''),qty:Number(x.qty)||0,rate:Number(x.rate)||0,amount:Number(x.amount)||((Number(x.qty)||0)*(Number(x.rate)||0))}));return [{detail:String(b.detail||''),qty:Number(b.qty)||1,rate:Number(b.rate)||0,amount:Number(b.total)||((Number(b.qty)||1)*(Number(b.rate)||0))}]}
 function addBillItem(item={detail:'',qty:1,rate:0}){let wrap=document.getElementById('billItems');let row=document.createElement('div');row.className='bill-item-editor';row.innerHTML='<div class="detail-editor"><label>تفصیل</label><input class="item-detail" type="text" placeholder="کام / ڈیزائن کی تفصیل"></div><div><label>تعداد</label><input class="item-qty" type="number" min="0.01" step="0.01" value="1"></div><div><label>ریٹ (روپے)</label><input class="item-rate" type="number" min="0" step="0.01" value="0"></div><div class="item-amount">0</div><button type="button" class="danger remove-item" onclick="this.closest(\'.bill-item-editor\').remove();ensureBillItem();calc()">×</button>';row.querySelector('.item-detail').value=item.detail||'';row.querySelector('.item-qty').value=item.qty??1;row.querySelector('.item-rate').value=item.rate??0;row.querySelectorAll('input').forEach(el=>el.addEventListener('input',calc));wrap.appendChild(row);calc()}
 function ensureBillItem(){if(!document.querySelector('#billItems .bill-item-editor'))addBillItem()}
