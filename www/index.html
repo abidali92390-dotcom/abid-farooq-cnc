@@ -461,11 +461,63 @@ td,th{border-color:#d7e3f2}
 /* ===== END BILL PLUS BUTTON ===== */
 
 </style>
+
+<style id="farooq-home-folder-layout">
+body.farooq-home #farooqMainHome {
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:18px!important;
+  padding:12px 14px 22px!important;
+  overflow-y:auto!important;
+}
+body.farooq-home .farooq-home-brand {
+  width:100%!important;
+  display:flex!important;
+  justify-content:center!important;
+  align-items:center!important;
+  flex:0 0 auto!important;
+}
+body.farooq-home .farooq-home-brand img {
+  width:auto!important;
+  height:auto!important;
+  max-width:100%!important;
+  max-height:58dvh!important;
+  object-fit:contain!important;
+}
+body.farooq-home .farooq-home-options {
+  width:min(100%,520px)!important;
+  flex:0 0 auto!important;
+}
+#farooqCNCFolder {
+  box-sizing:border-box;
+  min-height:100dvh;
+  padding:76px 18px 30px;
+  background:#f4f7fc;
+}
+.farooq-folder-title {
+  text-align:center;
+  color:#12366b;
+  font-size:26px;
+  font-weight:800;
+  margin:12px 0 28px;
+}
+.farooq-folder-options {
+  width:min(100%,520px);
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+body.farooq-cnc-folder #farooqBackArrow { display:block!important; }
+</style>
+
 </head>
 <body>
 <header class="app-header app-header-reference">
   <img class="brand-reference-image"
-       src="assets/farooq-brand-header.png"
+       src="assets/farooq-master-header.png"
        alt="فاروق اینڈ سنز CNC مشین ورکس">
 </header>
 <nav class="no-print app-nav">
@@ -868,17 +920,173 @@ async function sharePng(blob,fileName,title,textValue){
   return shareFileBlob(blob,fileName,'image/png',title,textValue);
 }
 
-async function createInvoicePng(b){let items=billItemsFrom(b),scale=2,w=1000,rowH=66,top=420,h=top+items.length*rowH+450,canvas=document.createElement('canvas');canvas.width=w*scale;canvas.height=h*scale;let c=canvas.getContext('2d');if(!c)throw Error('Canvas دستیاب نہیں۔');c.scale(scale,scale);c.fillStyle='#fff';c.fillRect(0,0,w,h);
-const brandImage=await new Promise(resolve=>{
- const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>resolve(null);
- img.src='assets/farooq-brand-header.png';
-});
-if(brandImage){
- const ratio=Math.min(920/brandImage.width,310/brandImage.height);
- const bw=brandImage.width*ratio,bh=brandImage.height*ratio;
- c.drawImage(brandImage,(w-bw)/2,8,bw,bh);
+
+async function loadFarooqMasterHeader(){
+  return await new Promise(resolve=>{
+    const img=new Image();
+    img.onload=()=>resolve(img);
+    img.onerror=()=>resolve(null);
+    img.src='assets/farooq-master-header.png';
+  });
 }
-c.save();c.globalAlpha=0.075;c.strokeStyle='#173f7a';c.fillStyle='#173f7a';c.lineWidth=9;c.lineCap='round';c.lineJoin='round';let wx=w/2,wy=h-292;c.beginPath();c.moveTo(wx-175,wy+48);c.lineTo(wx-175,wy-55);c.lineTo(wx+175,wy-55);c.lineTo(wx+175,wy+48);c.moveTo(wx-190,wy+52);c.lineTo(wx+190,wy+52);c.moveTo(wx-145,wy-42);c.lineTo(wx+145,wy-42);c.moveTo(wx,wy-42);c.lineTo(wx,wy+12);c.moveTo(wx-24,wy+12);c.lineTo(wx+24,wy+12);c.moveTo(wx,wy+12);c.lineTo(wx-12,wy+34);c.lineTo(wx+12,wy+34);c.closePath();c.stroke();c.lineWidth=6;c.strokeRect(wx-135,wy+42,270,20);c.beginPath();c.arc(wx-145,wy+72,10,0,Math.PI*2);c.arc(wx+145,wy+72,10,0,Math.PI*2);c.stroke();c.restore();c.strokeStyle='#173f7a';c.lineWidth=3;c.strokeRect(22,22,w-44,h-44);c.direction='rtl';c.textAlign='center';c.fillStyle='#173f7a';c.font='bold 46px Tahoma,Arial';c.fillText('فاروق اینڈ سنز',w/2,78);c.font='bold 36px Tahoma,Arial';c.fillText('CNC مشین ورکس',w/2,126);c.font='bold 25px Tahoma,Arial';c.fillText('بل / رسید',w/2,166);c.strokeStyle='#173f7a';c.lineWidth=4;c.beginPath();c.moveTo(48,190);c.lineTo(w-48,190);c.stroke();c.fillStyle='#173f7a';c.fillRect(45,207,w-90,48);c.fillStyle='#fff';c.font='bold 23px Tahoma,Arial';c.fillText('معیار، اعتماد اور جدید ٹیکنالوجی',w/2,239);c.fillStyle='#bd3030';c.font='bold 24px Tahoma,Arial';c.textAlign='right';c.fillText('کسٹمر کا نام: '+(b.customer||''),w-60,305);c.fillText('موبائل نمبر: '+(b.phone||'—'),w-60,345);c.textAlign='left';c.fillText('بل نمبر: '+b.no,60,305);c.fillText('تاریخ: '+b.date,60,345);let y=top,cols=[45,165,365,770,955];c.fillStyle='#e8f0fc';c.fillRect(45,y,w-90,rowH);c.strokeStyle='#173f7a';c.lineWidth=2;c.strokeRect(45,y,w-90,rowH);for(let j=1;j<4;j++){c.beginPath();c.moveTo(cols[j],y);c.lineTo(cols[j],y+rowH);c.stroke()}c.fillStyle='#173f7a';c.font='bold 23px Tahoma,Arial';c.textAlign='center';['رقم (روپے)','ریٹ (روپے)','تفصیل / ڈیزائن','تعداد'].forEach((v,i)=>c.fillText(v,(cols[i]+cols[i+1])/2,y+42));y+=rowH;items.forEach(x=>{c.strokeStyle='#9bbbe8';c.strokeRect(45,y,w-90,rowH);for(let j=1;j<4;j++){c.beginPath();c.moveTo(cols[j],y);c.lineTo(cols[j],y+rowH);c.stroke()}c.fillStyle='#bd3030';c.font='bold 22px Tahoma,Arial';c.textAlign='center';c.fillText(money(x.amount),(cols[0]+cols[1])/2,y+42);c.fillText(money(x.rate),(cols[1]+cols[2])/2,y+42);c.textAlign='right';c.fillText(x.detail,cols[3]-12,y+42,cols[3]-cols[2]-24);c.textAlign='center';c.fillText(money(x.qty),(cols[3]+cols[4])/2,y+42);y+=rowH});y+=34;c.textAlign='right';c.font='bold 27px Tahoma,Arial';[['کل رقم:',b.total],['وصول شدہ رقم:',b.received],['بقایا رقم:',Number(b.total)-Number(b.received)]].forEach((v,i)=>{c.fillStyle='#173f7a';c.fillText(v[0],w-75,y+i*52);c.textAlign='left';c.fillStyle='#bd3030';c.fillText(money(v[1])+' روپے',590,y+i*52);c.textAlign='right'});let footer=h-170;c.strokeStyle='#9bbbe8';c.beginPath();c.moveTo(48,footer);c.lineTo(w-48,footer);c.stroke();c.fillStyle='#173f7a';c.font='bold 22px Tahoma,Arial';c.textAlign='right';c.fillText('دستخط: __________________',w-60,h-120);c.textAlign='center';c.fillText('آپ کے تعاون کا شکریہ!',w/2,h-120);c.fillStyle='#159447';c.beginPath();c.arc(105,h-55,23,0,Math.PI*2);c.fill();c.fillStyle='#fff';c.font='bold 25px Arial';c.textAlign='center';c.fillText('E',105,h-47);c.fillStyle='#173f7a';c.font='bold 21px Tahoma,Arial';c.textAlign='left';c.fillText('Easypaisa: 03105792390',145,h-62);c.textAlign='right';c.fillText('اکاؤنٹ ہولڈر: عابد علی',w-60,h-25);return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PNG بنانے میں مسئلہ آیا۔')),'image/png'))}
+
+function drawFarooqMasterHeader(c,img,w){
+  if(!img)return;
+  const maxWidth=w-80;
+  const ratio=maxWidth/img.width;
+  const drawWidth=img.width*ratio;
+  const drawHeight=img.height*ratio;
+  c.drawImage(img,(w-drawWidth)/2,18,drawWidth,drawHeight);
+}
+
+function drawFarooqPaymentFooter(c,w,h){
+  const lineY=h-190;
+  c.strokeStyle='#9bbbe8';
+  c.lineWidth=2;
+  c.beginPath();
+  c.moveTo(48,lineY);
+  c.lineTo(w-48,lineY);
+  c.stroke();
+
+  c.fillStyle='#173f7a';
+  c.font='bold 25px Arial';
+  c.textAlign='left';
+  c.fillText('Thank You for Your Business!',65,h-157);
+
+  const x=65,y=h-137,bw=w-130,bh=100;
+  c.fillStyle='#fff';
+  c.fillRect(x,y,bw,bh);
+  c.strokeStyle='#173f7a';
+  c.lineWidth=2;
+  c.strokeRect(x,y,bw,bh);
+
+  c.strokeStyle='#9bbbe8';
+  c.beginPath();
+  c.moveTo(x,y+50);
+  c.lineTo(x+bw,y+50);
+  c.stroke();
+
+  c.font='bold 21px Arial';
+  c.textAlign='left';
+  c.fillStyle='#bd3030';
+  c.fillText('Easypaisa Account Number',x+18,y+32);
+  c.fillText('Account Holder Name',x+18,y+82);
+
+  c.textAlign='right';
+  c.fillStyle='#173f7a';
+  c.fillText('03105792390',x+bw-18,y+32);
+  c.fillText('Abid Ali',x+bw-18,y+82);
+}
+
+
+async function createInvoicePng(b){
+  const items=billItemsFrom(b);
+  const scale=2,w=1000,rowH=66,top=520;
+  const h=top+items.length*rowH+34+156+230;
+  const canvas=document.createElement('canvas');
+  canvas.width=w*scale;
+  canvas.height=h*scale;
+  const c=canvas.getContext('2d');
+  if(!c)throw Error('Canvas دستیاب نہیں۔');
+
+  c.scale(scale,scale);
+  c.fillStyle='#fff';
+  c.fillRect(0,0,w,h);
+
+  const brandImage=await loadFarooqMasterHeader();
+  drawFarooqMasterHeader(c,brandImage,w);
+
+  c.strokeStyle='#173f7a';
+  c.lineWidth=3;
+  c.strokeRect(22,22,w-44,h-44);
+
+  c.direction='rtl';
+  c.textAlign='right';
+  c.fillStyle='#bd3030';
+  c.font='bold 24px Tahoma,Arial';
+  c.fillText('کسٹمر کا نام: '+(b.customer||''),w-60,455);
+  c.fillText('موبائل نمبر: '+(b.phone||'—'),w-60,492);
+
+  c.textAlign='left';
+  c.fillText('بل نمبر: '+b.no,60,455);
+  c.fillText('تاریخ: '+b.date,60,492);
+
+  let y=top;
+  const cols=[45,165,365,770,955];
+
+  c.fillStyle='#e8f0fc';
+  c.fillRect(45,y,w-90,rowH);
+  c.strokeStyle='#173f7a';
+  c.lineWidth=2;
+  c.strokeRect(45,y,w-90,rowH);
+
+  for(let j=1;j<4;j++){
+    c.beginPath();
+    c.moveTo(cols[j],y);
+    c.lineTo(cols[j],y+rowH);
+    c.stroke();
+  }
+
+  c.fillStyle='#173f7a';
+  c.font='bold 23px Tahoma,Arial';
+  c.textAlign='center';
+  ['رقم (روپے)','ریٹ (روپے)','تفصیل / ڈیزائن','تعداد']
+    .forEach((v,i)=>c.fillText(v,(cols[i]+cols[i+1])/2,y+42));
+
+  y+=rowH;
+
+  items.forEach(x=>{
+    c.strokeStyle='#9bbbe8';
+    c.strokeRect(45,y,w-90,rowH);
+
+    for(let j=1;j<4;j++){
+      c.beginPath();
+      c.moveTo(cols[j],y);
+      c.lineTo(cols[j],y+rowH);
+      c.stroke();
+    }
+
+    c.fillStyle='#bd3030';
+    c.font='bold 22px Tahoma,Arial';
+    c.textAlign='center';
+    c.fillText(money(x.amount),(cols[0]+cols[1])/2,y+42);
+    c.fillText(money(x.rate),(cols[1]+cols[2])/2,y+42);
+
+    c.textAlign='right';
+    c.fillText(x.detail,cols[3]-12,y+42,cols[3]-cols[2]-24);
+
+    c.textAlign='center';
+    c.fillText(money(x.qty),(cols[3]+cols[4])/2,y+42);
+    y+=rowH;
+  });
+
+  y+=34;
+  c.textAlign='right';
+  c.font='bold 27px Tahoma,Arial';
+
+  [
+    ['کل رقم:',b.total],
+    ['وصول شدہ رقم:',b.received],
+    ['بقایا رقم:',Number(b.total)-Number(b.received)]
+  ].forEach((v,i)=>{
+    c.fillStyle='#173f7a';
+    c.fillText(v[0],w-75,y+i*52);
+    c.textAlign='left';
+    c.fillStyle='#bd3030';
+    c.fillText(money(v[1])+' روپے',590,y+i*52);
+    c.textAlign='right';
+  });
+
+  drawFarooqPaymentFooter(c,w,h);
+
+  return await new Promise((resolve,reject)=>
+    canvas.toBlob(
+      blob=>blob?resolve(blob):reject(Error('PNG بنانے میں مسئلہ آیا۔')),
+      'image/png'
+    )
+  );
+}
+
 
 function renderReceivables(){
  migrateBills();
@@ -922,80 +1130,126 @@ async function shareReceivableReminder(){
 
 
 
+
 async function createReminderPng(customer,reminder){
   const w=1000,scale=2,cols=[45,165,365,770,955];
   const rows=reminder.rows||[];
+
   function wrap(value,max){
-    const words=String(value||'').split(/\s+/),out=[];let line='';
+    const words=String(value||'').split(/\s+/);
+    const out=[];
+    let line='';
     for(const word of words){
       const test=line?line+' '+word:word;
-      if(test.length>max&&line){out.push(line);line=word}else line=test;
+      if(test.length>max&&line){
+        out.push(line);
+        line=word;
+      }else line=test;
     }
     if(line)out.push(line);
     return out.length?out:[''];
   }
+
   const prepared=rows.map(x=>({...x,wrapped:wrap(x.detail,27)}));
   const rowHeights=prepared.map(x=>Math.max(66,x.wrapped.length*34+24));
   const tableHeight=66+rowHeights.reduce((a,b)=>a+b,0);
-  const top=360,totalTop=top+tableHeight+35,h=totalTop+250;
+  const top=520,totalTop=top+tableHeight+35,h=totalTop+260;
+
   const canvas=document.createElement('canvas');
-  canvas.width=w*scale;canvas.height=h*scale;
-  const c=canvas.getContext('2d');if(!c)throw Error('Canvas دستیاب نہیں۔');
+  canvas.width=w*scale;
+  canvas.height=h*scale;
+  const c=canvas.getContext('2d');
+  if(!c)throw Error('Canvas دستیاب نہیں۔');
+
   c.scale(scale,scale);
-  c.fillStyle='#fff';c.fillRect(0,0,w,h);
-  c.strokeStyle='#173f7a';c.lineWidth=3;c.strokeRect(22,22,w-44,h-44);
-  c.direction='rtl';c.textAlign='center';c.fillStyle='#173f7a';
-  c.font='bold 46px Tahoma,Arial';c.fillText('فاروق اینڈ سنز',w/2,78);
-  c.font='bold 36px Tahoma,Arial';c.fillText('CNC مشین ورکس',w/2,126);
-  c.font='bold 25px Tahoma,Arial';c.fillText('بقایا رقم کی یاددہانی',w/2,166);
-  c.strokeStyle='#173f7a';c.lineWidth=4;c.beginPath();c.moveTo(48,190);c.lineTo(w-48,190);c.stroke();
-  c.fillStyle='#173f7a';c.fillRect(45,207,w-90,48);
-  c.fillStyle='#fff';c.font='bold 23px Tahoma,Arial';
-  c.fillText('معیار، اعتماد اور جدید ٹیکنالوجی',w/2,239);
-  c.fillStyle='#bd3030';c.font='bold 24px Tahoma,Arial';
-  c.textAlign='right';c.fillText('کسٹمر کا نام: '+(customer.name||''),w-60,305);
-  c.fillText('موبائل نمبر: '+(customer.phone||'—'),w-60,345);
+  c.fillStyle='#fff';
+  c.fillRect(0,0,w,h);
+
+  const brandImage=await loadFarooqMasterHeader();
+  drawFarooqMasterHeader(c,brandImage,w);
+
+  c.strokeStyle='#173f7a';
+  c.lineWidth=3;
+  c.strokeRect(22,22,w-44,h-44);
+
+  c.fillStyle='#bd3030';
+  c.font='bold 24px Tahoma,Arial';
+  c.textAlign='right';
+  c.fillText('کسٹمر کا نام: '+(customer.name||''),w-60,455);
+  c.fillText('موبائل نمبر: '+(customer.phone||'—'),w-60,492);
 
   let y=top;
-  c.fillStyle='#e8f0fc';c.fillRect(45,y,w-90,66);
-  c.strokeStyle='#173f7a';c.lineWidth=2;c.strokeRect(45,y,w-90,66);
-  for(let j=1;j<4;j++){c.beginPath();c.moveTo(cols[j],y);c.lineTo(cols[j],y+66);c.stroke()}
-  c.fillStyle='#173f7a';c.font='bold 22px Tahoma,Arial';c.textAlign='center';
-  ['بقایا رقم','تفصیل / ڈیزائن','تاریخ','نمبر'].forEach((v,i)=>c.fillText(v,(cols[i]+cols[i+1])/2,y+42));
+  c.fillStyle='#e8f0fc';
+  c.fillRect(45,y,w-90,66);
+  c.strokeStyle='#173f7a';
+  c.lineWidth=2;
+  c.strokeRect(45,y,w-90,66);
+
+  for(let j=1;j<4;j++){
+    c.beginPath();
+    c.moveTo(cols[j],y);
+    c.lineTo(cols[j],y+66);
+    c.stroke();
+  }
+
+  c.fillStyle='#173f7a';
+  c.font='bold 22px Tahoma,Arial';
+  c.textAlign='center';
+  ['بقایا رقم','تفصیل / ڈیزائن','تاریخ','نمبر']
+    .forEach((v,i)=>c.fillText(v,(cols[i]+cols[i+1])/2,y+42));
+
   y+=66;
 
   prepared.forEach((item,index)=>{
     const rh=rowHeights[index];
-    c.strokeStyle='#9bbbe8';c.strokeRect(45,y,w-90,rh);
-    for(let j=1;j<4;j++){c.beginPath();c.moveTo(cols[j],y);c.lineTo(cols[j],y+rh);c.stroke()}
-    c.fillStyle='#bd3030';c.font='bold 22px Tahoma,Arial';c.textAlign='center';
+    c.strokeStyle='#9bbbe8';
+    c.strokeRect(45,y,w-90,rh);
+
+    for(let j=1;j<4;j++){
+      c.beginPath();
+      c.moveTo(cols[j],y);
+      c.lineTo(cols[j],y+rh);
+      c.stroke();
+    }
+
+    c.fillStyle='#bd3030';
+    c.font='bold 22px Tahoma,Arial';
+    c.textAlign='center';
     c.fillText(money(item.amount),(cols[0]+cols[1])/2,y+rh/2+8);
-    c.fillStyle='#173f7a';c.font='bold 21px Tahoma,Arial';
+
+    c.fillStyle='#173f7a';
+    c.font='bold 21px Tahoma,Arial';
     c.fillText(item.date,(cols[2]+cols[3])/2,y+rh/2+8);
     c.fillText(String(item.number),(cols[3]+cols[4])/2,y+rh/2+8);
+
     c.textAlign='right';
     const lineStart=y+(rh-item.wrapped.length*34)/2+25;
-    item.wrapped.forEach((line,j)=>c.fillText(line,cols[3]-12,lineStart+j*34,cols[3]-cols[2]-24));
+    item.wrapped.forEach((line,j)=>
+      c.fillText(line,cols[3]-12,lineStart+j*34,cols[3]-cols[2]-24)
+    );
     y+=rh;
   });
 
-  y+=35;c.textAlign='right';c.font='bold 29px Tahoma,Arial';
-  c.fillStyle='#173f7a';c.fillText('کل بقایا رقم:',w-75,y);
-  c.textAlign='left';c.fillStyle='#bd3030';
+  y+=35;
+  c.textAlign='right';
+  c.font='bold 29px Tahoma,Arial';
+  c.fillStyle='#173f7a';
+  c.fillText('کل بقایا رقم:',w-75,y);
+
+  c.textAlign='left';
+  c.fillStyle='#bd3030';
   c.fillText(money(reminder.balance)+' روپے',590,y);
 
-  const footer=h-145;
-  c.strokeStyle='#9bbbe8';c.beginPath();c.moveTo(48,footer);c.lineTo(w-48,footer);c.stroke();
-  c.fillStyle='#173f7a';c.font='bold 22px Tahoma,Arial';c.textAlign='right';
-  c.fillText('دستخط: __________________',w-60,h-105);
-  c.fillStyle='#159447';c.beginPath();c.arc(105,h-55,23,0,Math.PI*2);c.fill();
-  c.fillStyle='#fff';c.font='bold 25px Arial';c.textAlign='center';c.fillText('E',105,h-47);
-  c.fillStyle='#173f7a';c.font='bold 21px Tahoma,Arial';c.textAlign='left';
-  c.fillText('Easypaisa: 03105792390',145,h-62);
-  c.textAlign='right';c.fillText('اکاؤنٹ ہولڈر: عابد علی',w-60,h-25);
+  drawFarooqPaymentFooter(c,w,h);
 
-  return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('یاددہانی PNG بنانے میں مسئلہ آیا۔')),'image/png'));
+  return await new Promise((resolve,reject)=>
+    canvas.toBlob(
+      blob=>blob?resolve(blob):reject(Error('یاددہانی PNG بنانے میں مسئلہ آیا۔')),
+      'image/png'
+    )
+  );
 }
+
 
 
 
@@ -1446,7 +1700,7 @@ label, .field-label, .form-label, .input-label,
 
 <main id="farooqMainHome" aria-label="Main Home">
   <div class="farooq-home-brand">
-    <img src="assets/farooq-brand-header.png"
+    <img src="assets/farooq-home-page1.png"
          alt="فاروق اینڈ سنز CNC مشین ورکس">
   </div>
   <div class="farooq-home-options">
@@ -1460,6 +1714,18 @@ label, .field-label, .form-label, .input-label,
     </button>
   </div>
 </main>
+<section id="farooqCNCFolder" aria-label="CNC Folder" style="display:none">
+  <div class="farooq-folder-title">CNC Folder</div>
+  <div class="farooq-folder-options">
+    <button type="button" class="farooq-home-card" onclick="show('new')">
+      <span>نیا بل</span>
+    </button>
+    <button type="button" class="farooq-home-card" onclick="show('customers')">
+      <span>کسٹمر کھاتے</span>
+    </button>
+  </div>
+</section>
+
 
 <section id="calculatorPanel" class="panel hidden farooq-calculator-panel">
   <h2>Patwari Calculator</h2>
@@ -1702,7 +1968,8 @@ body.farooq-home #farooqMainHome {
   function navigate(id, remember) {
     if (remember && currentView !== id) history.push(currentView);
 
-    document.body.classList.remove("farooq-home","farooq-calculator");
+    document.body.classList.remove("farooq-home","farooq-calculator","farooq-cnc-folder");
+    document.getElementById("farooqCNCFolder").style.display = "none";
     document.documentElement.classList.toggle("farooq-home-lock", id === "home");
     if (id === "home") {
       document.body.classList.add("farooq-home");
@@ -1710,13 +1977,18 @@ body.farooq-home #farooqMainHome {
       document.body.classList.add("farooq-calculator");
     }
 
-    if (id !== "home") showCNCPanel(id);
+    if (id === "farooqCNCFolder") {
+      document.getElementById("farooqCNCFolder").style.display = "block";
+      document.body.classList.add("farooq-cnc-folder");
+    } else if (id !== "home") {
+      showCNCPanel(id);
+    }
     currentView = id;
     window.scrollTo(0,0);
   }
 
   window.openFarooqCNC = function(){
-    navigate("new", true);
+    navigate("farooqCNCFolder", true);
   };
 
   window.openFarooqCalculator = function(){
