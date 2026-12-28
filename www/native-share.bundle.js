@@ -1484,12 +1484,16 @@
       init_esm2();
       init_esm3();
       init_esm4();
+      init_dist();
+      var PdfSaver = registerPlugin("PdfSaver");
       window.CNCNativeShare = {
         Share,
         Filesystem,
         Directory,
         FilePicker,
-        App
+        App,
+        Capacitor,
+        PdfSaver
       };
     }
   });

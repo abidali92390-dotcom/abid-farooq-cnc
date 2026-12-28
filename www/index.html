@@ -581,7 +581,30 @@ body.farooq-cnc-folder #farooqBackArrow { display:block!important; }
 <p id="dailyProgressEmpty" class="empty hidden">اس تاریخ کا کوئی کام درج نہیں۔</p>
 </section>
 
-<section id="ledger" class="panel hidden"><h2 id="ledgerTitle">کسٹمر کھاتہ</h2><div id="ledgerSummary" class="summary"></div><div class="actions no-print"><button onclick="openTxn('receipt')">پیسے وصول کریں</button><button class="secondary" onclick="openTxn('payment')">پیسے ادا کریں</button><button class="light" onclick="shareSevenDays()">آخری 7 دن WhatsApp</button><button class="secondary" onclick="show('customers')">واپس</button></div><div class="panel" style="margin-top:13px;background:#f8fafc"><h3 style="margin:0 0 10px">نئی کھاتہ انٹری</h3><input type="hidden" id="txnId"><div class="grid"><div class="field"><label>قسم</label><select id="txnType"><option value="receipt">پیسے وصول کریں — کسٹمر سے رقم ملی</option><option value="payment">پیسے ادا کریں — کسٹمر کو رقم دی</option></select></div><div class="field"><label>رقم (روپے)</label><input id="txnAmount" type="number" min="0.01" step="0.01"></div><div class="field"><label>تاریخ اور وقت</label><input id="txnDate" type="datetime-local"></div><div class="field"><label>تفصیل / نوٹ</label><input id="txnNote" placeholder="مثلاً ایڈوانس، واپسی، ادائیگی"></div></div><div class="actions"><button onclick="saveTxn()">انٹری محفوظ کریں</button><button class="secondary" onclick="clearTxn()">صاف کریں</button></div></div><h3>مکمل کھاتہ</h3><div class="tablewrap"><table><thead><tr><th>تاریخ / وقت</th><th>تفصیل</th><th>وصولی</th><th>ادائیگی</th><th>بیلنس</th><th>اختیارات</th></tr></thead><tbody id="txnRows"></tbody></table></div></section>
+<section id="ledger" class="panel hidden">
+<h2 id="ledgerTitle">کسٹمر کھاتہ</h2>
+<div id="ledgerSummary" class="summary"></div>
+<div class="actions no-print" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+<button onclick="openTxn('charge')">جو کام کیا</button>
+<button onclick="openTxn('receipt')">پیسے وصول کریں</button>
+</div>
+<div class="panel" style="margin-top:13px;background:#f8fafc">
+<h3 id="txnFormTitle" style="margin:0 0 10px">نئی کھاتہ انٹری</h3>
+<input type="hidden" id="txnId">
+<input type="hidden" id="txnType" value="charge">
+<div class="grid">
+<div class="field" id="txnNoteField"><label id="txnNoteLabel">کام کی تفصیل</label><input id="txnNote" placeholder="مثلاً کسٹمر کے لیے CNC ڈیزائن اور کٹنگ کا کام"></div>
+<div class="field"><label>رقم (روپے)</label><input id="txnAmount" type="number" min="0.01" step="0.01"></div>
+<div class="field"><label>تاریخ اور وقت</label><input id="txnDate" type="datetime-local"></div>
+</div>
+<div class="actions">
+<button onclick="saveTxn()">انٹری محفوظ کریں</button>
+<button class="secondary" onclick="clearTxn()">صاف کریں</button>
+</div>
+</div>
+<h3>مکمل کھاتہ</h3>
+<div class="tablewrap"><table><thead><tr><th>تاریخ / وقت</th><th>تفصیل</th><th>کام کی رقم</th><th>وصولی</th><th>ادائیگی</th><th>بقایا</th><th>اختیارات</th></tr></thead><tbody id="txnRows"></tbody></table></div>
+</section>
 <section id="backup" class="panel hidden"><h2>Backup &amp; Restore</h2><p class="notice">بیک اپ میں پرانے بل، کسٹمر کھاتے، تمام وصولیاں اور ادائیگیاں شامل ہوں گی۔ نئی فائل محفوظ جگہ پر رکھیں۔ Import موجودہ ریکارڈ کو مٹائے بغیر ID کے مطابق ریکارڈ ملائے گا۔</p><div class="actions"><button onclick="exportData()">Export Backup</button><button class="light" onclick="importData()">Import Backup</button><input id="importFile" type="file" accept=".json,application/json,application/octet-stream" class="hidden" onchange="importData(event)"><button onclick="window.createCloudBackup?.()">ابھی آن لائن بیک اپ بنائیں</button><button class="secondary" onclick="window.loadCloudBackups?.()">آن لائن بیک اپ فہرست</button></div><h3>Online Backup</h3><div id="cloudBackupList" class="notice">آن لائن اکاؤنٹ میں لاگ اِن کرکے فہرست دیکھیں۔</div></section>
 <section id="security" class="panel hidden"><h2>PIN اور سکیورٹی</h2><p class="notice">PIN لاک ایپ کھلنے اور دوبارہ سامنے آنے پر کام کرے گا۔ PIN موبائل میں hash کی صورت محفوظ ہوگا۔ اگر فنگرپرنٹ کی سہولت فعال نہ ہو تو PIN استعمال کریں۔</p><div class="actions"><button onclick="changePin()">PIN تبدیل کریں</button><button class="secondary" onclick="enableBiometric()">فنگرپرنٹ فعال کریں</button><button class="light" onclick="testBiometric()">فنگرپرنٹ چیک کریں</button></div><p id="bioStatus" class="notice">فنگرپرنٹ کے لیے native Android biometric plugin انسٹال ہونا ضروری ہے۔</p></section>
 <section id="billPreview" class="panel hidden"><div class="no-print actions"><button onclick="shareBill(currentPreview)">WhatsApp پر شیئر کریں</button><button class="secondary" onclick="window.print()">پرنٹ / PDF</button><button class="secondary" onclick="show('records')">واپس</button></div><div id="previewContent"></div></section>
@@ -1275,12 +1298,12 @@ async function deleteCustomer(id){
 function renderCustomers(){migrateBills();let s=norm(searchCustomers.value),list=customers.filter(c=>!s||norm(c.name+' '+c.phone).includes(s)).sort((a,b)=>a.name.localeCompare(b.name,'ur'));customerRows.innerHTML=list.map(c=>{let bal=netBalance(c.id),count=bills.filter(b=>b.customerId===c.id).length;let state=bal>0?`کسٹمر نے ہمیں دینے ہیں: Rs ${money(bal)}`:bal<0?`ہم نے کسٹمر کو دینے ہیں: Rs ${money(-bal)}`:'حساب برابر ہے';return `<div class="customer-card"><h3>${esc(c.name)} <span class="badge">${count} بل</span></h3><div class="muted">${esc(c.phone||'موبائل درج نہیں')}</div><p class="${bal>0?'positive':bal<0?'negative':''}">${state}</p><div class="actions"><button onclick="openLedger('${c.id}')">کھاتہ کھولیں</button><button onclick="shareCustomerBills('${c.id}')">WhatsApp بل</button><button class="customer-delete-btn" title="مکمل کسٹمر ریکارڈ Delete کریں" aria-label="کسٹمر Delete کریں" onclick="deleteCustomer('${c.id}')">🗑</button></div></div>`}).join('')||'<div class="empty">کسٹمر ریکارڈ موجود نہیں۔</div>';countBills.textContent=bills.length;sumTotal.textContent=money(bills.reduce((s,b)=>s+Number(b.total||0),0));sumReceived.textContent=money(bills.reduce((s,b)=>s+Number(b.received||0),0));sumBalance.textContent=money(customers.reduce((s,c)=>s+netBalance(c.id),0))}
 async function editCustomer(id){let c=customers.find(x=>x.id===id);if(!c)return;let n=await appPrompt('کسٹمر کا نام',c.name);if(n===null)return;if(!n.trim())return await appAlert('نام خالی نہیں ہو سکتا۔');let p=await appPrompt('موبائل نمبر',c.phone||'');if(p===null)return;c.name=n.trim();c.phone=p.trim();c.updated=Date.now();c.identityKey=norm(c.name)+'|'+normPhone(c.phone);bills.forEach(b=>{if(b.customerId===id){b.customer=c.name;b.phone=c.phone}});persist();renderCustomers()}
 function openLedger(id){activeCustomerId=id;show('ledger');renderLedger()}
-function renderLedger(){let c=customers.find(x=>x.id===activeCustomerId);if(!c)return;ledgerTitle.textContent='کھاتہ: '+c.name;let list=transactions.filter(t=>t.customerId===c.id).sort((a,b)=>a.timestamp-b.timestamp),bal=netBalance(c.id),state=bal>0?`کسٹمر نے ہمیں دینے ہیں: Rs ${money(bal)}`:bal<0?`ہم نے کسٹمر کو دینے ہیں: Rs ${money(-bal)}`:'حساب برابر ہے';ledgerSummary.innerHTML=`<div class="stat"><small>موجودہ کھاتہ</small><strong class="${bal>0?'positive':bal<0?'negative':''}">${state}</strong></div><div class="stat"><small>کل انٹریاں</small><strong>${list.length}</strong></div>`;let running=0;txnRows.innerHTML=list.map(t=>{running+=(t.type==='charge'?Number(t.amount):-Number(t.amount));let date=new Date(t.timestamp).toLocaleString('en-PK');return `<tr><td>${esc(date)}</td><td>${esc(t.note||typeLabel(t.type))}${t.system?'<br><small class="muted">پرانے بل سے خودکار انٹری</small>':''}</td><td>${t.type==='receipt'?money(t.amount):'—'}</td><td>${t.type==='payment'?money(t.amount):'—'}</td><td>${money(running)}</td><td>${t.system?'—':`<button class="secondary" onclick="editTxn('${t.id}')">تبدیل</button> <button class="danger" onclick="deleteTxn('${t.id}')">Delete</button>`}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">ابھی کھاتہ انٹری موجود نہیں۔</td></tr>'}
-function typeLabel(t){return t==='receipt'?'کسٹمر سے وصولی':t==='payment'?'کسٹمر کو ادائیگی':'بل کی رقم'}
-function openTxn(type){txnId.value='';txnType.value=type;txnAmount.value='';txnDate.value=dateTimeLocal();txnNote.value='';document.querySelector('#ledger .panel').scrollIntoView({behavior:'smooth'});txnAmount.focus()}
+function renderLedger(){let c=customers.find(x=>x.id===activeCustomerId);if(!c)return;ledgerTitle.textContent='کھاتہ: '+c.name;let list=transactions.filter(t=>t.customerId===c.id).sort((a,b)=>a.timestamp-b.timestamp),bal=netBalance(c.id),state=bal>0?`کسٹمر نے ہمیں دینے ہیں: Rs ${money(bal)}`:bal<0?`ہم نے کسٹمر کو دینے ہیں: Rs ${money(-bal)}`:'حساب برابر ہے';ledgerSummary.innerHTML=`<div class="stat"><small>موجودہ کھاتہ</small><strong class="${bal>0?'positive':bal<0?'negative':''}">${state}</strong></div><div class="stat"><small>کل انٹریاں</small><strong>${list.length}</strong></div>`;let running=0;txnRows.innerHTML=list.map(t=>{running+=(t.type==='charge'?Number(t.amount):-Number(t.amount));let date=new Date(t.timestamp).toLocaleString('en-PK');return `<tr><td>${esc(date)}</td><td>${esc(t.note||typeLabel(t.type))}${t.system?'<br><small class="muted">پرانے بل سے خودکار انٹری</small>':''}</td><td>${t.type==='charge'?money(t.amount):'—'}</td><td>${t.type==='receipt'?money(t.amount):'—'}</td><td>${t.type==='payment'?money(t.amount):'—'}</td><td>${money(running)}</td><td>${t.system?'—':`<button class="secondary" onclick="editTxn('${t.id}')">تبدیل</button> <button class="danger" onclick="deleteTxn('${t.id}')">Delete</button>`}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">ابھی کھاتہ انٹری موجود نہیں۔</td></tr>'}
+function typeLabel(t){return t==='receipt'?'کسٹمر سے وصولی':t==='charge'?'کسٹمر کے لیے کام':t==='payment'?'کسٹمر کو ادائیگی':'بل کی رقم'}
+function openTxn(type){txnId.value='';txnType.value=type;txnAmount.value='';txnDate.value=dateTimeLocal();txnNote.value='';document.getElementById('txnFormTitle').textContent=type==='charge'?'نئے کام کی انٹری':'رقم وصول کرنے کی انٹری';document.getElementById('txnNoteLabel').textContent=type==='charge'?'کام کی تفصیل':'وصولی کی تفصیل';document.getElementById('txnNote').placeholder=type==='charge'?'مثلاً CNC کٹنگ، ڈیزائن یا دروازے کا کام':'مثلاً ایڈوانس یا مکمل رقم وصول';document.querySelector('#ledger .panel').scrollIntoView({behavior:'smooth'});txnNote.focus()}
 function clearTxn(){txnId.value='';txnAmount.value='';txnNote.value='';txnDate.value=dateTimeLocal()}
-async function saveTxn(){let c=customers.find(x=>x.id===activeCustomerId),amount=Number(txnAmount.value),type=txnType.value,stamp=new Date(txnDate.value).getTime();if(!c)return;if(!(amount>0)||!Number.isFinite(amount)){await appAlert('درست رقم درج کریں۔');return}if(!Number.isFinite(stamp)){await appAlert('تاریخ اور وقت درست درج کریں۔');return}let id=txnId.value||uid('t'),old=transactions.find(x=>x.id===id);let t={id,customerId:c.id,type,amount,note:txnNote.value.trim()||typeLabel(type),timestamp:stamp,updated:Date.now(),created:old?.created||Date.now()};upsertTxn(t);persist();clearTxn();renderLedger();await appAlert('کھاتہ انٹری محفوظ ہوگئی۔')}
-function editTxn(id){let t=transactions.find(x=>x.id===id);if(!t)return;txnId.value=t.id;txnType.value=t.type;txnAmount.value=t.amount;txnDate.value=dateTimeLocal(new Date(t.timestamp));txnNote.value=t.note||'';document.querySelector('#ledger .panel').scrollIntoView({behavior:'smooth'})}
+async function saveTxn(){let c=customers.find(x=>x.id===activeCustomerId),amount=Number(txnAmount.value),type=txnType.value,stamp=new Date(txnDate.value).getTime(),note=txnNote.value.trim();if(!c)return;if(!(amount>0)||!Number.isFinite(amount)){await appAlert('درست رقم درج کریں۔');return}if(!Number.isFinite(stamp)){await appAlert('تاریخ اور وقت درست درج کریں۔');return}if(type==='charge'&&!note){await appAlert('کام کی تفصیل ضرور درج کریں۔');return}let id=txnId.value||uid('t'),old=transactions.find(x=>x.id===id);let t={id,customerId:c.id,type,amount,note:note||typeLabel(type),timestamp:stamp,updated:Date.now(),created:old?.created||Date.now()};upsertTxn(t);persist();clearTxn();renderLedger();await appAlert(type==='charge'?'کام اور رقم کسٹمر کے کھاتے میں شامل ہوگئے۔':'وصولی کھاتے میں محفوظ ہوگئی۔')}
+function editTxn(id){let t=transactions.find(x=>x.id===id);if(!t)return;txnId.value=t.id;txnType.value=t.type;txnAmount.value=t.amount;txnDate.value=dateTimeLocal(new Date(t.timestamp));txnNote.value=t.note||'';document.getElementById('txnFormTitle').textContent=t.type==='charge'?'کام کی انٹری میں ترمیم':t.type==='receipt'?'وصولی کی انٹری میں ترمیم':'پرانے ادائیگی ریکارڈ میں ترمیم';document.getElementById('txnNoteLabel').textContent=t.type==='charge'?'کام کی تفصیل':t.type==='receipt'?'وصولی کی تفصیل':'ادائیگی کی تفصیل';document.getElementById('txnNote').placeholder='تفصیل درج کریں';document.querySelector('#ledger .panel').scrollIntoView({behavior:'smooth'});txnNote.focus()}
 async function deleteTxn(id){let t=transactions.find(x=>x.id===id);if(!t||t.system)return;if(!await appConfirm('یہ کھاتہ انٹری Delete کر دیں؟'))return;transactions=transactions.filter(x=>x.id!==id);tombstones.push({id,kind:'transaction',deletedAt:Date.now()});persist();renderLedger()}
 function shareSevenDays(){let c=customers.find(x=>x.id===activeCustomerId);if(!c)return;let end=Date.now(),start=end-7*24*60*60*1000,list=transactions.filter(t=>t.customerId===c.id).sort((a,b)=>a.timestamp-b.timestamp),opening=list.filter(t=>t.timestamp<start).reduce((s,t)=>s+(t.type==='charge'?t.amount:-t.amount),0),period=list.filter(t=>t.timestamp>=start&&t.timestamp<=end),closing=opening+period.reduce((s,t)=>s+(t.type==='charge'?t.amount:-t.amount),0);let line=period.map(t=>`${new Date(t.timestamp).toLocaleString('en-PK')} | ${typeLabel(t.type)} | Rs ${money(t.amount)} | ${t.note||''}`).join('\n')||'اس مدت میں کوئی انٹری نہیں۔';let state=n=>n>0?`کسٹمر نے ہمیں دینے ہیں Rs ${money(n)}`:n<0?`ہم نے کسٹمر کو دینے ہیں Rs ${money(-n)}`:'حساب برابر';let msg=`فاروق اینڈ سنز CNC مشین ورکس\nکسٹمر کھاتہ: ${c.name}\nموبائل: ${c.phone||'-'}\nمدت: گزشتہ 7 دن\nابتدائی بیلنس: ${state(opening)}\n\n${line}\n\nاختتامی بیلنس: ${state(closing)}\nمکمل کھاتہ ایپ میں محفوظ ہے۔`;wa(c.phone,msg)}
 
@@ -2170,11 +2193,51 @@ body.farooq-home #farooqMainHome {
       " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
 
     const blob = new Blob([pdf], {type: "application/pdf"});
+    const fileName = "Farooq-Patwari-Report-" +
+      new Date().toISOString().slice(0,10) + ".pdf";
+
+    const nativeBridge = window.CNCNativeShare;
+    if (nativeBridge &&
+        nativeBridge.Capacitor &&
+        nativeBridge.Capacitor.isNativePlatform() &&
+        nativeBridge.PdfSaver) {
+
+      (async function() {
+        try {
+          const buffer = await blob.arrayBuffer();
+          const bytes = new Uint8Array(buffer);
+          let binary = "";
+          const chunkSize = 0x8000;
+
+          for (let i = 0; i < bytes.length; i += chunkSize) {
+            binary += String.fromCharCode.apply(
+              null, bytes.subarray(i, Math.min(i + chunkSize, bytes.length))
+            );
+          }
+
+          const result = await nativeBridge.PdfSaver.savePdf({
+            data: btoa(binary),
+            fileName: fileName
+          });
+
+          if (result && result.success) {
+            alert("PDF کامیابی سے منتخب کردہ جگہ پر محفوظ ہوگئی۔");
+          }
+        } catch (error) {
+          console.error("PDF Save As failed:", error);
+          alert("PDF محفوظ نہیں ہوسکی: " +
+            (error && error.message ? error.message : String(error)));
+        }
+      })();
+
+      return;
+    }
+
+    // Browser fallback for non-Android environments.
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "Farooq-Patwari-Report-" +
-      new Date().toISOString().slice(0,10) + ".pdf";
+    link.download = fileName;
     document.body.appendChild(link);
     link.click();
     link.remove();
