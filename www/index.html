@@ -879,7 +879,98 @@ function editBill(id){let b=bills.find(x=>x.id===id);if(!b)return;show('new');ed
 async function deleteBill(id){let b=bills.find(x=>x.id===id);if(!b||!await appConfirm(`بل نمبر ${b.no} Delete کر دیں؟ متعلقہ خودکار کھاتہ اندراج بھی ختم ہوگا۔`))return;bills=bills.filter(x=>x.id!==id);tombstones.push({id,kind:'bill',deletedAt:Date.now()});migrateBills();persist();renderBills();renderCustomers()}
 function billText(b){let items=billItemsFrom(b);return `فاروق اینڈ سنز CNC مشین ورکس\\nبل نمبر: ${b.no}\\nتاریخ: ${b.date}\\nکسٹمر: ${b.customer}\\nموبائل: ${b.phone||'-'}\\n\\n${items.map((x,i)=>(i+1)+'۔ '+x.detail+' | تعداد: '+x.qty+' | ریٹ: '+money(x.rate)+' | رقم: '+money(x.amount)+' روپے').join('\\n')}\\n\\nکل رقم: ${money(b.total)} روپے\\nوصول شدہ: ${money(b.received)} روپے\\nبقایا: ${money(Number(b.total)-Number(b.received))} روپے\\nشکریہ`}
 async function wa(phoneNum,text){let p=String(phoneNum||'').replace(/\\D/g,'');if(p.startsWith('0'))p='92'+p.slice(1);if(!p){await appAlert('اس کسٹمر کا موبائل نمبر محفوظ نہیں۔');return}window.open('https://wa.me/'+p+'?text='+encodeURIComponent(text),'_blank')}
-function invoiceMarkup(b){let items=billItemsFrom(b),rows=items.map(x=>`<tr><td>${money(x.qty)}</td><td>${esc(x.detail)}</td><td>${money(x.rate)}</td><td>${money(x.amount)}</td></tr>`).join('');return `<div class="invoice-paper" dir="rtl"><div class="invoice-head"><div class="invoice-brand">فاروق اینڈ سنز</div><div class="invoice-subbrand">CNC مشین ورکس</div><div class="invoice-type">بل / رسید</div></div><div class="invoice-strip">معیار، اعتماد اور جدید ٹیکنالوجی</div><div class="invoice-meta"><div><b>کسٹمر کا نام:</b> <span>${esc(b.customer)}</span><br><b>موبائل نمبر:</b> <span>${esc(b.phone||'—')}</span></div><div><b>بل نمبر:</b> <span>${esc(b.no)}</span><br><b>تاریخ:</b> <span>${esc(b.date)}</span></div></div><table class="invoice-items"><thead><tr><th style="width:14%">تعداد</th><th style="width:42%">تفصیل / ڈیزائن</th><th style="width:20%">ریٹ (روپے)</th><th style="width:24%">رقم (روپے)</th></tr></thead><tbody>${rows}</tbody></table><div class="invoice-total"><div><b>کل رقم:</b><span>${money(b.total)} روپے</span></div><div><b>وصول شدہ رقم:</b><span>${money(b.received)} روپے</span></div><div class="invoice-balance"><b>بقایا رقم:</b><span>${money(Number(b.total)-Number(b.received))} روپے</span></div></div><div class="invoice-sign"><span>دستخط: __________________</span><span>فاروق اینڈ سنز CNC مشین ورکس</span></div><div class="invoice-thanks">آپ کے تعاون کا شکریہ!</div></div>`}
+function invoiceMarkup(b){let items=billItemsFrom(b),rows=items.map(x=>`<tr><td>${money(x.qty)}</td><td>${esc(x.detail)}</td><td>${money(x.rate)}</td><td>${money(x.amount)}</td></tr>`).join('');return `<div class="invoice-paper" dir="rtl">
+<style id="invoice-pdf-book-style">
+#billPreview #previewContent .invoice-paper{
+ background:#fff!important;color:#bd3030!important;
+ border:2px solid #173f7a!important;border-radius:0!important;
+ padding:20px!important;max-width:850px!important;margin:0 auto!important;
+ font-family:Tahoma,"Noto Nastaliq Urdu",Arial,sans-serif!important;
+ direction:rtl!important;
+}
+#billPreview #previewContent .invoice-brand-image{
+ display:block!important;width:100%!important;max-width:760px!important;
+ height:auto!important;object-fit:contain!important;margin:0 auto 12px!important;
+}
+#billPreview #previewContent .invoice-head{
+ border-bottom:4px double #173f7a!important;
+ padding:5px 0 12px!important;text-align:center!important;
+}
+#billPreview #previewContent .invoice-type{
+ color:#173f7a!important;font-size:19px!important;font-weight:900!important;
+ margin-top:8px!important;
+}
+#billPreview #previewContent .invoice-strip{
+ background:#173f7a!important;color:#fff!important;
+ text-align:center!important;padding:9px!important;margin:12px 0 16px!important;
+ -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
+}
+#billPreview #previewContent .invoice-meta{
+ display:flex!important;justify-content:space-between!important;
+ gap:15px!important;margin:12px 0 18px!important;
+ color:#bd3030!important;line-height:2!important;flex-wrap:wrap!important;
+}
+#billPreview #previewContent .invoice-meta b{color:#173f7a!important}
+#billPreview #previewContent .invoice-items{
+ width:100%!important;border-collapse:collapse!important;
+ table-layout:fixed!important;direction:rtl!important;
+}
+#billPreview #previewContent .invoice-items thead{display:table-header-group!important}
+#billPreview #previewContent .invoice-items th{
+ background:#e8f0fc!important;color:#173f7a!important;
+ border:1.5px solid #173f7a!important;text-align:center!important;padding:11px 6px!important;
+ -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
+}
+#billPreview #previewContent .invoice-items td{
+ color:#bd3030!important;border:1px solid #9bbbe8!important;
+ padding:10px 7px!important;text-align:center!important;vertical-align:middle!important;
+ overflow-wrap:anywhere!important;
+}
+#billPreview #previewContent .invoice-items td:nth-child(2){text-align:right!important}
+#billPreview #previewContent .invoice-total{
+ max-width:390px!important;margin:18px 0 0 auto!important;
+ border:1px solid #9bbbe8!important;padding:9px 13px!important;
+}
+#billPreview #previewContent .invoice-total div{
+ display:flex!important;justify-content:space-between!important;
+ gap:12px!important;padding:8px 4px!important;
+ border-bottom:1px solid #d7e3f2!important;color:#bd3030!important;
+}
+#billPreview #previewContent .invoice-total b{color:#173f7a!important}
+#billPreview #previewContent .invoice-sign{
+ display:flex!important;justify-content:space-between!important;gap:15px!important;
+ margin-top:30px!important;padding-top:14px!important;
+ border-top:1px solid #9bbbe8!important;color:#173f7a!important;
+}
+#billPreview #previewContent .invoice-thanks{
+ text-align:center!important;color:#173f7a!important;margin-top:18px!important;
+}
+@page{size:A4 portrait;margin:8mm}
+@media print{
+ body{background:#fff!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ #billPreview #previewContent .invoice-paper{
+  width:100%!important;max-width:none!important;margin:0!important;
+  padding:5mm!important;border:1.5px solid #173f7a!important;
+  box-shadow:none!important;
+ }
+ #billPreview #previewContent .invoice-brand-image{
+  max-width:100%!important;break-inside:avoid!important;page-break-inside:avoid!important;
+ }
+ #billPreview #previewContent .invoice-items tr{
+  break-inside:avoid!important;page-break-inside:avoid!important;
+ }
+ #billPreview #previewContent .invoice-total,
+ #billPreview #previewContent .invoice-sign,
+ #billPreview #previewContent .invoice-thanks{
+  break-inside:avoid!important;page-break-inside:avoid!important;
+ }
+ #billPreview #previewContent .invoice-strip,
+ #billPreview #previewContent .invoice-items th{
+  -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;
+ }
+}
+</style>
+<div class="invoice-head"><img class="invoice-brand-image" src="assets/farooq-master-header.png" alt="فاروق اینڈ سنز CNC مشین ورکس"><div class="invoice-type">بل / رسید</div></div><div class="invoice-strip">معیار، اعتماد اور جدید ٹیکنالوجی</div><div class="invoice-meta"><div><b>کسٹمر کا نام:</b> <span>${esc(b.customer)}</span><br><b>موبائل نمبر:</b> <span>${esc(b.phone||'—')}</span></div><div><b>بل نمبر:</b> <span>${esc(b.no)}</span><br><b>تاریخ:</b> <span>${esc(b.date)}</span></div></div><table class="invoice-items"><thead><tr><th style="width:14%">تعداد</th><th style="width:42%">تفصیل / ڈیزائن</th><th style="width:20%">ریٹ (روپے)</th><th style="width:24%">رقم (روپے)</th></tr></thead><tbody>${rows}</tbody></table><div class="invoice-total"><div><b>کل رقم:</b><span>${money(b.total)} روپے</span></div><div><b>وصول شدہ رقم:</b><span>${money(b.received)} روپے</span></div><div class="invoice-balance"><b>بقایا رقم:</b><span>${money(Number(b.total)-Number(b.received))} روپے</span></div></div><div class="invoice-sign"><span>دستخط: __________________</span><span>فاروق اینڈ سنز CNC مشین ورکس</span></div><div class="invoice-thanks">آپ کے تعاون کا شکریہ!</div></div>`}
 function previewBill(id){let b=bills.find(x=>x.id===id);if(!b)return;currentPreview=id;previewContent.innerHTML=invoiceMarkup(b);show('billPreview')}
 async function shareBill(id){let b=bills.find(x=>x.id===id);if(!b)return;try{migrateBills();let previous=netBalance(b.customerId)-((Number(b.total)||0)-(Number(b.received)||0));let workTotal=Number(b.total)||0;let displayTotal=previous+workTotal;let receivedNow=Number(b.received)||0;let remaining=displayTotal-receivedNow;let copy={...b,summaryRows:[{label:previous>0?'سابقہ بقایا:':previous<0?'سابقہ ایڈوانس:':'سابقہ حساب:',value:previous},{label:'نئے کام کی رقم:',value:workTotal},{label:'ٹوٹل رقم:',value:displayTotal},{label:'وصول شدہ رقم:',value:receivedNow},{label:remaining<0?'باقی ایڈوانس:':'بقایا رقم:',value:remaining}]};let blob=await createInvoicePng(copy);let plugin=window.Capacitor&&window.Capacitor.registerPlugin?window.Capacitor.registerPlugin('DirectWhatsAppShare'):null;if(!plugin||!plugin.shareImage)throw Error('Direct WhatsApp پلگ اِن دستیاب نہیں۔ نئی APK درکار ہے۔');let data=await blobToBase64(blob);await plugin.shareImage({data,fileName:`Farooq-Sons-Bill-${b.no}.png`})}catch(e){console.error('Bill PNG share failed:',e);await appAlert('بل کی PNG تیار یا شیئر نہیں ہو سکی: '+(e.message||'نامعلوم مسئلہ'))}}
 
@@ -1651,7 +1742,50 @@ async function uploadData(data){if(!currentUser||syncing||!navigator.onLine)retu
   await window.loadCloudBackups();return true;
  }catch(e){say('بیک اپ نہیں بن سکا: '+e.message);return false}
 }
-window.createCloudBackup=()=>createCloudBackup('manual');
+let manualCloudBackupRunning=false;
+function showCloudBackupToast(message,kind='info'){
+ let toast=document.getElementById('cloudBackupToast');
+ if(!toast){
+  toast=document.createElement('div');
+  toast.id='cloudBackupToast';
+  toast.setAttribute('role','status');
+  toast.setAttribute('aria-live','polite');
+  toast.style.cssText='position:fixed;z-index:999999;left:16px;right:16px;top:16px;max-width:520px;margin:0 auto;padding:15px 18px;border-radius:12px;color:#fff;font-size:15px;font-weight:700;text-align:center;box-shadow:0 5px 22px #0004;direction:rtl;opacity:0;transform:translateY(-8px);transition:opacity .18s,transform .18s';
+  document.body.appendChild(toast);
+ }
+ toast.style.background=kind==='success'?'#155e35':kind==='error'?'#a52222':'#174a83';
+ toast.textContent=message;
+ toast.style.opacity='1';
+ toast.style.transform='translateY(0)';
+ clearTimeout(window.cloudBackupToastTimer);
+ window.cloudBackupToastTimer=setTimeout(()=>{
+  toast.style.opacity='0';
+  toast.style.transform='translateY(-8px)';
+ },kind==='info'?2200:4500);
+}
+window.createCloudBackup=async()=>{
+ if(manualCloudBackupRunning){
+  showCloudBackupToast('بیک اپ پہلے سے جاری ہے، براہِ کرم انتظار کریں۔','info');
+  return false;
+ }
+ manualCloudBackupRunning=true;
+ showCloudBackupToast('آن لائن بیک اپ شروع ہو رہا ہے…','info');
+ try{
+  const ok=await createCloudBackup('manual');
+  if(ok){
+   showCloudBackupToast('✓ مکمل بیک اپ کامیابی سے آن لائن محفوظ ہو گیا۔','success');
+  }else{
+   const reason=(document.getElementById('syncStatus')?.textContent||'بیک اپ مکمل نہیں ہو سکا۔').trim();
+   showCloudBackupToast('✕ بیک اپ نہیں ہوا: '+reason,'error');
+  }
+  return ok;
+ }catch(e){
+  showCloudBackupToast('✕ بیک اپ میں مسئلہ: '+(e?.message||'نامعلوم خرابی'),'error');
+  return false;
+ }finally{
+  manualCloudBackupRunning=false;
+ }
+};
 window.loadCloudBackups=async()=>{
  let box=document.getElementById('cloudBackupList');
  if(!currentUser){box.textContent='پہلے آن لائن اکاؤنٹ میں لاگ اِن کریں۔';return}
