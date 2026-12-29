@@ -1021,11 +1021,97 @@ function invoiceMarkup(b){let items=billItemsFrom(b),rows=items.map(x=>`<tr><td>
 </style>
 <div class="invoice-head"><img class="invoice-brand-image" src="assets/farooq-master-header.png" alt="فاروق اینڈ سنز CNC مشین ورکس"><div class="invoice-type">بل / رسید</div></div><div class="invoice-strip">معیار، اعتماد اور جدید ٹیکنالوجی</div><div class="invoice-meta"><div><b>کسٹمر کا نام:</b> <span>${esc(b.customer)}</span><br><b>موبائل نمبر:</b> <span>${esc(b.phone||'—')}</span></div><div><b>بل نمبر:</b> <span>${esc(b.no)}</span><br><b>تاریخ:</b> <span>${esc(b.date)}</span></div></div><table class="invoice-items"><thead><tr><th style="width:14%">تعداد</th><th style="width:42%">تفصیل / ڈیزائن</th><th style="width:20%">ریٹ (روپے)</th><th style="width:24%">رقم (روپے)</th></tr></thead><tbody>${rows}</tbody></table><div class="invoice-total"><div><b>کل رقم:</b><span>${money(b.total)} روپے</span></div><div><b>وصول شدہ رقم:</b><span>${money(b.received)} روپے</span></div><div class="invoice-balance"><b>بقایا رقم:</b><span>${money(Number(b.total)-Number(b.received))} روپے</span></div></div><div class="invoice-sign"><span>دستخط: __________________</span><span>فاروق اینڈ سنز CNC مشین ورکس</span></div><div class="invoice-thanks">آپ کے تعاون کا شکریہ!</div></div>`}
 function previewBill(id){let b=bills.find(x=>x.id===id);if(!b)return;currentPreview=id;previewContent.innerHTML=invoiceMarkup(b);show('billPreview')}
-async function shareBill(id){let b=bills.find(x=>x.id===id);if(!b)return;try{migrateBills();let previous=netBalance(b.customerId)-((Number(b.total)||0)-(Number(b.received)||0));let workTotal=Number(b.total)||0;let displayTotal=previous+workTotal;let receivedNow=Number(b.received)||0;let remaining=displayTotal-receivedNow;let copy={...b,summaryRows:[{label:previous>0?'سابقہ بقایا:':previous<0?'سابقہ ایڈوانس:':'سابقہ حساب:',value:previous},{label:'نئے کام کی رقم:',value:workTotal},{label:'ٹوٹل رقم:',value:displayTotal},{label:'وصول شدہ رقم:',value:receivedNow},{label:remaining<0?'باقی ایڈوانس:':'بقایا رقم:',value:remaining}]};let blob=await createInvoicePng(copy);let plugin=window.Capacitor&&window.Capacitor.registerPlugin?window.Capacitor.registerPlugin('DirectWhatsAppShare'):null;if(!plugin||!plugin.shareImage)throw Error('Direct WhatsApp پلگ اِن دستیاب نہیں۔ نئی APK درکار ہے۔');let data=await blobToBase64(blob);await plugin.shareImage({data,fileName:`Farooq-Sons-Bill-${b.no}.png`})}catch(e){console.error('Bill PNG share failed:',e);await appAlert('بل کی PNG تیار یا شیئر نہیں ہو سکی: '+(e.message||'نامعلوم مسئلہ'))}}
+async function shareBill(id){let b=bills.find(x=>x.id===id);if(!b)return;try{migrateBills();let previous=netBalance(b.customerId)-((Number(b.total)||0)-(Number(b.received)||0));let workTotal=Number(b.total)||0;let displayTotal=previous+workTotal;let receivedNow=Number(b.received)||0;let remaining=displayTotal-receivedNow;let copy={...b,summaryRows:[{label:previous>0?'سابقہ بقایا:':previous<0?'سابقہ ایڈوانس:':'سابقہ حساب:',value:previous},{label:'نئے کام کی رقم:',value:workTotal},{label:'ٹوٹل رقم:',value:displayTotal},{label:'وصول شدہ رقم:',value:receivedNow},{label:remaining<0?'باقی ایڈوانس:':'بقایا رقم:',value:remaining}]};let blob=await createInvoicePng(copy);await shareDirectWhatsAppPng(blob,`Farooq-Sons-Bill-${b.no}.png`)}catch(e){console.error('Bill PNG share failed:',e);await appAlert('بل کی PNG تیار یا شیئر نہیں ہو سکی: '+(e.message||'نامعلوم مسئلہ'))}}
 
 async function shareCustomerBills(customerId){try{migrateBills();let customer=customers.find(c=>c.id===customerId);if(!customer){await appAlert('کسٹمر ریکارڈ نہیں ملا۔');return}let list=bills.filter(b=>b.customerId===customerId).sort((a,b)=>Number(b.created||b.updated||0)-Number(a.created||a.updated||0)||String(b.date||'').localeCompare(String(a.date||''))||Number(b.no)-Number(a.no));if(!list.length){await appAlert('اس کسٹمر کا کوئی بل موجود نہیں۔');return}await shareBill(list[0].id)}catch(e){console.error('Customer bill share failed:',e);await appAlert('کسٹمر کا بل شیئر نہیں ہو سکا: '+(e.message||'نامعلوم مسئلہ'))}}
 
 function blobToBase64(blob){return new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=()=>reject(Error('تصویر فائل میں تبدیل نہیں ہو سکی۔'));r.readAsDataURL(blob)})}
+
+let farooqDirectWhatsAppPlugin=null;
+async function shareDirectWhatsAppPng(blob,fileName){
+  if(!blob||blob.type!=='image/png'||blob.size<100)
+    throw Error('درست PNG تصویر تیار نہیں ہوئی۔');
+  const cap=window.Capacitor;
+  if(!farooqDirectWhatsAppPlugin){
+    if(!cap||!cap.registerPlugin)
+      throw Error('Direct WhatsApp پلگ اِن دستیاب نہیں۔ نئی APK درکار ہے۔');
+    farooqDirectWhatsAppPlugin=cap.registerPlugin('DirectWhatsAppShare');
+  }
+  if(!farooqDirectWhatsAppPlugin||!farooqDirectWhatsAppPlugin.shareImage)
+    throw Error('Direct WhatsApp پلگ اِن دستیاب نہیں۔ نئی APK درکار ہے۔');
+  const data=await blobToBase64(blob);
+  return farooqDirectWhatsAppPlugin.shareImage({
+    data,
+    fileName:String(fileName||'Farooq-Sons-Receipt.png')
+  });
+}
+
+async function shareAutoReceiptPng(customer,receiptAmount){
+  const amount=Number(receiptAmount)||0;
+  const remaining=netBalance(customer.id);
+  const before=remaining+amount;
+  const jobs=[];
+
+  const customerBills=bills
+    .filter(b=>b.customerId===customer.id)
+    .sort((a,b)=>
+      Number(a.created||a.updated||0)-Number(b.created||b.updated||0) ||
+      String(a.date||'').localeCompare(String(b.date||'')) ||
+      Number(a.no)-Number(b.no)
+    );
+
+  for(const bill of customerBills){
+    for(const item of billItemsFrom(bill)){
+      jobs.push({
+        detail:'بل #'+bill.no+' ('+(bill.date||'—')+') — '+String(item.detail||'CNC کام'),
+        qty:item.qty,
+        rate:item.rate,
+        amount:item.amount
+      });
+    }
+  }
+
+  const manualWorks=transactions
+    .filter(t=>t.customerId===customer.id&&t.type==='charge'&&!t.sourceBillId)
+    .sort((a,b)=>Number(a.timestamp||0)-Number(b.timestamp||0));
+
+  for(const t of manualWorks){
+    const workAmount=Number(t.amount)||0;
+    jobs.push({
+      detail:'کھاتہ کام ('+new Date(t.timestamp).toLocaleDateString('en-PK')+') — '+String(t.note||'کام کی انٹری'),
+      qty:1,
+      rate:workAmount,
+      amount:workAmount
+    });
+  }
+
+  if(!jobs.length){
+    jobs.push({detail:'محفوظ شدہ کھاتہ',qty:1,rate:0,amount:0});
+  }
+
+  const rows=[
+    {label:before>0?'وصولی سے پہلے بقایا:':before<0?'پہلے کا ایڈوانس:':'پہلا حساب:',value:before},
+    {label:'ابھی وصول شدہ رقم:',value:amount},
+    {label:remaining>0?'وصولی کے بعد بقایا:':remaining<0?'باقی ایڈوانس:':'حساب صاف:',value:remaining}
+  ];
+
+  const receipt={
+    no:'رسید / مکمل کھاتہ',
+    date:new Date().toLocaleDateString('en-PK'),
+    customer:customer.name,
+    phone:customer.phone||'',
+    items:jobs,
+    total:jobs.reduce((n,x)=>n+(Number(x.amount)||0),0),
+    received:amount,
+    summaryRows:rows,
+    summarySide:'left'
+  };
+
+  const blob=await createInvoicePng(receipt);
+  const safeId=String(customer.id).replace(/[^a-zA-Z0-9_-]/g,'_');
+  await shareDirectWhatsAppPng(blob,'Farooq-Sons-Receipt-'+safeId+'.png');
+}
+
 async function shareFileBlob(blob,fileName,mimeType,title,textValue){
   if(!blob || blob.type!==mimeType || blob.size<20) throw Error('درست فائل تیار نہیں ہوئی۔');
   const native=window.CNCNativeShare,fs=native&&native.Filesystem,sh=native&&native.Share,dir=native&&native.Directory;
@@ -1050,13 +1136,17 @@ async function sharePng(blob,fileName,title,textValue){
 }
 
 
-async function loadFarooqMasterHeader(){
-  return await new Promise(resolve=>{
-    const img=new Image();
-    img.onload=()=>resolve(img);
-    img.onerror=()=>resolve(null);
-    img.src='assets/farooq-master-header.png';
-  });
+let farooqMasterHeaderPromise=null;
+function loadFarooqMasterHeader(){
+  if(!farooqMasterHeaderPromise){
+    farooqMasterHeaderPromise=new Promise(resolve=>{
+      const img=new Image();
+      img.onload=()=>resolve(img);
+      img.onerror=()=>resolve(null);
+      img.src='assets/farooq-master-header.png';
+    });
+  }
+  return farooqMasterHeaderPromise;
 }
 
 function drawFarooqMasterHeader(c,img,w){
@@ -1198,12 +1288,24 @@ async function createInvoicePng(b){
     {label:'وصول شدہ رقم:',value:b.received},
     {label:'بقایا رقم:',value:Number(b.total)-Number(b.received)}
   ]).forEach((v,i)=>{
-    c.fillStyle='#173f7a';
-    c.fillText(v.label,w-75,y+i*52);
-    c.textAlign='left';
-    c.fillStyle='#bd3030';
-    const amount=Number(v.value)||0;
-    c.fillText((amount<0?'−':'')+money(Math.abs(amount))+' روپے',590,y+i*52);
+    const yy=y+i*52;
+    if(b.summarySide==='left'){
+      c.textAlign='right';
+      c.fillStyle='#173f7a';
+      c.fillText(v.label,445,yy);
+      c.textAlign='left';
+      c.fillStyle='#bd3030';
+      const amount=Number(v.value)||0;
+      c.fillText((amount<0?'−':'')+money(Math.abs(amount))+' روپے',55,yy);
+    }else{
+      c.textAlign='right';
+      c.fillStyle='#173f7a';
+      c.fillText(v.label,w-75,yy);
+      c.textAlign='left';
+      c.fillStyle='#bd3030';
+      const amount=Number(v.value)||0;
+      c.fillText((amount<0?'−':'')+money(Math.abs(amount))+' روپے',590,yy);
+    }
     c.textAlign='right';
   });
 
@@ -1460,7 +1562,7 @@ function renderCustomers(){
 }
 async function editCustomer(id){let c=customers.find(x=>x.id===id);if(!c)return;let n=await appPrompt('کسٹمر کا نام',c.name);if(n===null)return;if(!n.trim())return await appAlert('نام خالی نہیں ہو سکتا۔');let p=await appPrompt('موبائل نمبر',c.phone||'');if(p===null)return;c.name=n.trim();c.phone=p.trim();c.updated=Date.now();c.identityKey=norm(c.name)+'|'+normPhone(c.phone);bills.forEach(b=>{if(b.customerId===id){b.customer=c.name;b.phone=c.phone}});persist();renderCustomers()}
 function openLedger(id){activeCustomerId=id;show('ledger');renderLedger()}
-async function shareLedgerWork(id){try{let t=transactions.find(x=>String(x.id)===String(id));if(!t||t.type!=='charge')return;let c=customers.find(x=>x.id===t.customerId);if(!c)return;let source=t.sourceBillId?bills.find(b=>b.id===t.sourceBillId):null;let amount=Number(t.amount)||0;let items=source?billItemsFrom(source):[{detail:t.note||'کام کی انٹری',qty:1,rate:amount,amount}];let date=new Date(t.timestamp).toLocaleDateString('en-PK');let b={no:'کھاتہ کام',date,customer:c.name,phone:c.phone||'',items,total:amount,received:0};let blob=await createInvoicePng(b);let plugin=window.Capacitor&&window.Capacitor.registerPlugin?window.Capacitor.registerPlugin('DirectWhatsAppShare'):null;if(!plugin||!plugin.shareImage)throw Error('Direct WhatsApp پلگ اِن دستیاب نہیں۔ نئی APK درکار ہے۔');let data=await blobToBase64(blob);await plugin.shareImage({data,fileName:'Farooq-Sons-Work-'+String(t.id).replace(/[^a-zA-Z0-9_-]/g,'_')+'.png'})}catch(e){console.error('Ledger work PNG failed:',e);await appAlert('کام کی PNG شیئر نہیں ہو سکی: '+(e.message||'نامعلوم مسئلہ'))}}
+async function shareLedgerWork(id){try{let t=transactions.find(x=>String(x.id)===String(id));if(!t||t.type!=='charge')return;let c=customers.find(x=>x.id===t.customerId);if(!c)return;let source=t.sourceBillId?bills.find(b=>b.id===t.sourceBillId):null;let amount=Number(t.amount)||0;let items=source?billItemsFrom(source):[{detail:t.note||'کام کی انٹری',qty:1,rate:amount,amount}];let date=new Date(t.timestamp).toLocaleDateString('en-PK');let b={no:'کھاتہ کام',date,customer:c.name,phone:c.phone||'',items,total:amount,received:0};let blob=await createInvoicePng(b);await shareDirectWhatsAppPng(blob,'Farooq-Sons-Work-'+String(t.id).replace(/[^a-zA-Z0-9_-]/g,'_')+'.png')}catch(e){console.error('Ledger work PNG failed:',e);await appAlert('کام کی PNG شیئر نہیں ہو سکی: '+(e.message||'نامعلوم مسئلہ'))}}
 
 
 async function renameLedgerBill(id){
@@ -1561,7 +1663,37 @@ function renderLedger(){
 }
 function openTxn(type){txnId.value='';txnType.value=type;txnAmount.value='';txnDate.value=dateTimeLocal();txnNote.value='';document.getElementById('txnFormTitle').textContent=type==='charge'?'نئے کام کی انٹری':'رقم وصول کرنے کی انٹری';document.getElementById('txnNoteLabel').textContent=type==='charge'?'کام کی تفصیل':'وصولی کی تفصیل';document.getElementById('txnNote').placeholder=type==='charge'?'مثلاً CNC کٹنگ، ڈیزائن یا دروازے کا کام':'مثلاً ایڈوانس یا مکمل رقم وصول';document.querySelector('#ledger .panel').scrollIntoView({behavior:'smooth'});txnNote.focus()}
 function clearTxn(){txnId.value='';txnAmount.value='';txnNote.value='';txnDate.value=dateTimeLocal()}
-async function saveTxn(){let c=customers.find(x=>x.id===activeCustomerId),amount=Number(txnAmount.value),type=txnType.value,stamp=new Date(txnDate.value).getTime(),note=txnNote.value.trim();if(!c)return;if(!(amount>0)||!Number.isFinite(amount)){await appAlert('درست رقم درج کریں۔');return}if(!Number.isFinite(stamp)){await appAlert('تاریخ اور وقت درست درج کریں۔');return}if(type==='charge'&&!note){await appAlert('کام کی تفصیل ضرور درج کریں۔');return}let id=txnId.value||uid('t'),old=transactions.find(x=>x.id===id);let t={id,customerId:c.id,type,amount,note:note||typeLabel(type),timestamp:stamp,updated:Date.now(),created:old?.created||Date.now()};upsertTxn(t);persist();clearTxn();renderLedger();await appAlert(type==='charge'?'کام اور رقم کسٹمر کے کھاتے میں شامل ہوگئے۔':'وصولی کھاتے میں محفوظ ہوگئی۔')}
+async function saveTxn(){
+  let c=customers.find(x=>x.id===activeCustomerId);
+  let amount=Number(txnAmount.value),type=txnType.value;
+  let stamp=new Date(txnDate.value).getTime(),note=txnNote.value.trim();
+  if(!c)return;
+  if(!(amount>0)||!Number.isFinite(amount)){await appAlert('درست رقم درج کریں۔');return}
+  if(!Number.isFinite(stamp)){await appAlert('تاریخ اور وقت درست درج کریں۔');return}
+  if(type==='charge'&&!note){await appAlert('کام کی تفصیل ضرور درج کریں۔');return}
+  let id=txnId.value||uid('t'),old=transactions.find(x=>x.id===id);
+  let t={
+    id,customerId:c.id,type,amount,note:note||typeLabel(type),
+    timestamp:stamp,updated:Date.now(),created:old?.created||Date.now()
+  };
+  upsertTxn(t);
+  persist();
+  clearTxn();
+  renderLedger();
+
+  if(type==='receipt'){
+    try{
+      await shareAutoReceiptPng(c,amount);
+    }catch(e){
+      console.error('Automatic receipt PNG share failed:',e);
+      await appAlert('وصولی کھاتے میں محفوظ ہے، لیکن رسید کی PNG شیئر نہیں ہو سکی: '+(e.message||'نامعلوم مسئلہ'));
+      return;
+    }
+    await appAlert('وصولی محفوظ ہوگئی اور رسید WhatsApp کے لیے تیار ہے۔');
+  }else{
+    await appAlert('کام اور رقم کسٹمر کے کھاتے میں شامل ہوگئے۔');
+  }
+}
 function editTxn(id){let t=transactions.find(x=>x.id===id);if(!t)return;txnId.value=t.id;txnType.value=t.type;txnAmount.value=t.amount;txnDate.value=dateTimeLocal(new Date(t.timestamp));txnNote.value=t.note||'';document.getElementById('txnFormTitle').textContent=t.type==='charge'?'کام کی انٹری میں ترمیم':t.type==='receipt'?'وصولی کی انٹری میں ترمیم':'پرانے ادائیگی ریکارڈ میں ترمیم';document.getElementById('txnNoteLabel').textContent=t.type==='charge'?'کام کی تفصیل':t.type==='receipt'?'وصولی کی تفصیل':'ادائیگی کی تفصیل';document.getElementById('txnNote').placeholder='تفصیل درج کریں';document.querySelector('#ledger .panel').scrollIntoView({behavior:'smooth'});txnNote.focus()}
 async function deleteTxn(id){let t=transactions.find(x=>x.id===id);if(!t||t.system)return;if(!await appConfirm('یہ کھاتہ انٹری Delete کر دیں؟'))return;transactions=transactions.filter(x=>x.id!==id);tombstones.push({id,kind:'transaction',deletedAt:Date.now()});persist();renderLedger()}
 function shareSevenDays(){let c=customers.find(x=>x.id===activeCustomerId);if(!c)return;let end=Date.now(),start=end-7*24*60*60*1000,list=transactions.filter(t=>t.customerId===c.id).sort((a,b)=>a.timestamp-b.timestamp),opening=list.filter(t=>t.timestamp<start).reduce((s,t)=>s+(t.type==='charge'?t.amount:-t.amount),0),period=list.filter(t=>t.timestamp>=start&&t.timestamp<=end),closing=opening+period.reduce((s,t)=>s+(t.type==='charge'?t.amount:-t.amount),0);let line=period.map(t=>`${new Date(t.timestamp).toLocaleString('en-PK')} | ${typeLabel(t.type)} | Rs ${money(t.amount)} | ${t.note||''}`).join('\n')||'اس مدت میں کوئی انٹری نہیں۔';let state=n=>n>0?`کسٹمر نے ہمیں دینے ہیں Rs ${money(n)}`:n<0?`ہم نے کسٹمر کو دینے ہیں Rs ${money(-n)}`:'حساب برابر';let msg=`فاروق اینڈ سنز CNC مشین ورکس\nکسٹمر کھاتہ: ${c.name}\nموبائل: ${c.phone||'-'}\nمدت: گزشتہ 7 دن\nابتدائی بیلنس: ${state(opening)}\n\n${line}\n\nاختتامی بیلنس: ${state(closing)}\nمکمل کھاتہ ایپ میں محفوظ ہے۔`;wa(c.phone,msg)}
