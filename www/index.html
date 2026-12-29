@@ -2391,159 +2391,226 @@ body.farooq-home #farooqMainHome {
   };
 
 
-  window.downloadFarooqCalcPDF = function(){
+  window.downloadFarooqCalcPDF = async function(){
     const entries = window.farooqCalcEntries || [];
-
     if (!entries.length) {
       alert("PDF banane ke liye pehle kam az kam ek calculation karein.");
       return;
     }
 
-    const total = entries.reduce((sum, item) => sum + Number(item.result || 0), 0);
-    const safe = value => String(value).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)");
+    try {
+      const total = entries.reduce((sum, item) => sum + Number(item.result || 0), 0);
+      const brandImage = await loadFarooqMasterHeader();
+      const perPage = 22;
+      const pageCanvases = [];
 
-    const pages = [];
-    const perPage = 24;
+      for (let offset = 0; offset < entries.length; offset += perPage) {
+        const pageEntries = entries.slice(offset, offset + perPage);
+        const canvas = document.createElement("canvas");
+        canvas.width = 1000;
+        canvas.height = 1414;
+        const c = canvas.getContext("2d");
+        if (!c) throw new Error("PDF canvas دستیاب نہیں۔");
 
-    for (let offset = 0; offset < entries.length; offset += perPage) {
-      const pageEntries = entries.slice(offset, offset + perPage);
-      const commands = [];
+        c.fillStyle = "#ffffff";
+        c.fillRect(0, 0, 1000, 1414);
 
-      function write(text, x, y, size) {
-        commands.push("BT /F1 " + size + " Tf " + x + " " + y +
-          " Td (" + safe(text) + ") Tj ET");
+        if (brandImage) {
+          drawFarooqMasterHeader(c, brandImage, 1000);
+        }
+
+        c.strokeStyle = "#173f7a";
+        c.lineWidth = 3;
+        c.strokeRect(22, 22, 956, 1370);
+
+        c.fillStyle = "#173f7a";
+        c.textAlign = "center";
+        c.font = "bold 29px Arial";
+        c.direction = "rtl";
+        c.fillText("پٹواری حساب کتاب رپورٹ", 500, 270);
+
+        c.fillStyle = "#bd3030";
+        c.font = "bold 19px Arial";
+        c.direction = "rtl";
+        c.fillText("فاروق اینڈ سنز CNC مشین ورکس", 500, 302);
+
+        const x = [48, 160, 345, 515, 700, 952];
+        let y = 345;
+        const rowH = 34;
+
+        c.fillStyle = "#173f7a";
+        c.fillRect(x[0], y, x[5] - x[0], 52);
+        c.strokeStyle = "#173f7a";
+        c.lineWidth = 2;
+        c.strokeRect(x[0], y, x[5] - x[0], 52);
+
+        c.fillStyle = "#ffffff";
+        c.font = "bold 18px Arial";
+        c.textAlign = "center";
+        c.direction = "rtl";
+        ["نمبر", "تفصیل", "سائز", "تعداد", "پٹواری"].forEach((label, i) => {
+          c.fillText(label, (x[5 - i - 1] + x[5 - i]) / 2, y + 33);
+        });
+
+        y += 52;
+        pageEntries.forEach((item, index) => {
+          const absoluteIndex = offset + index + 1;
+          c.fillStyle = index % 2 ? "#f3f7fd" : "#ffffff";
+          c.fillRect(x[0], y, x[5] - x[0], rowH);
+          c.strokeStyle = "#9bbbe8";
+          c.lineWidth = 1.5;
+          c.strokeRect(x[0], y, x[5] - x[0], rowH);
+
+          c.beginPath();
+          for (let j = 1; j < x.length - 1; j++) {
+            c.moveTo(x[j], y);
+            c.lineTo(x[j], y + rowH);
+          }
+          c.stroke();
+
+          const values = [
+            String(absoluteIndex),
+            "پٹواری حساب",
+            String(item.length) + " × " + String(item.width),
+            String(item.qty),
+            Number(item.result).toFixed(2)
+          ];
+
+          values.forEach((value, i) => {
+            c.fillStyle = i === 4 ? "#bd3030" : "#173f7a";
+            c.font = i === 4 ? "bold 19px Arial" : "18px Arial";
+            c.textAlign = "center";
+            c.fillText(value, (x[5 - i - 1] + x[5 - i]) / 2, y + 28);
+          });
+          y += rowH;
+        });
+
+        if (offset + perPage >= entries.length) {
+          y += 28;
+          c.fillStyle = "#e8f0fc";
+          c.fillRect(48, y, 904, 65);
+          c.strokeStyle = "#173f7a";
+          c.lineWidth = 2;
+          c.strokeRect(48, y, 904, 65);
+          c.fillStyle = "#173f7a";
+          c.font = "bold 23px Arial";
+          c.direction = "rtl";
+        c.textAlign = "right";
+        c.fillText("کل پٹواری:", 925, y + 41);
+        c.fillStyle = "#bd3030";
+        c.direction = "ltr";
+        c.textAlign = "left";
+        c.fillText(total.toFixed(2), 70, y + 41);
+        }
+
+        c.strokeStyle = "#9bbbe8";
+        c.beginPath();
+        c.moveTo(48, 1335);
+        c.lineTo(952, 1335);
+        c.stroke();
+        c.fillStyle = "#173f7a";
+        c.font = "bold 18px Arial";
+        c.textAlign = "center";
+        c.fillText("فاروق اینڈ سنز CNC مشین ورکس", 500, 1370);
+        c.font = "14px Arial";
+        c.fillText("Page " + (pageCanvases.length + 1), 500, 1390);
+
+        pageCanvases.push(canvas);
       }
 
-      commands.push("0.12 0.25 0.48 rg");
-      commands.push("40 755 515 2 re f");
-      write("FAROOQ & SONS CNC", 45, 800, 20);
-      write("PATWARI CALCULATION REPORT", 45, 775, 15);
-
-      commands.push("0 0 0 rg");
-      write("No.", 48, 730, 13);
-      write("Length", 115, 730, 13);
-      write("Width", 220, 730, 13);
-      write("Quantity", 315, 730, 13);
-      write("Patwari", 435, 730, 13);
-
-      commands.push("0.25 0.35 0.5 RG 40 718 m 555 718 l S");
-
-      let y = 690;
-      pageEntries.forEach((item, index) => {
-        const number = offset + index + 1;
-        write(String(number), 50, y, 13);
-        write(Number(item.length).toString(), 115, y, 13);
-        write(Number(item.width).toString(), 220, y, 13);
-        write(Number(item.qty).toString(), 325, y, 13);
-        write(Number(item.result).toFixed(2), 435, y, 13);
-        y -= 25;
+      // ہر ڈیزائن شدہ صفحے کو JPEG image کے طور پر PDF کے اندر embed کریں۔
+      const imageStreams = pageCanvases.map(canvas => {
+        const data = canvas.toDataURL("image/jpeg", 0.94).split(",")[1];
+        const binary = atob(data);
+        return {binary, width: canvas.width, height: canvas.height};
       });
 
-      if (offset + perPage >= entries.length) {
-        commands.push("0.12 0.25 0.48 rg");
-        commands.push("40 " + (y - 12) + " 515 2 re f");
-        write("GRAND TOTAL PATWARI: " + total.toFixed(2), 45, y - 42, 19);
+      const objects = [];
+      const pageIds = [];
+      objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+
+      imageStreams.forEach((img, index) => {
+        const imageId = 3 + index * 3;
+        const contentId = imageId + 1;
+        const pageId = imageId + 2;
+        pageIds.push(pageId);
+
+        objects[imageId] =
+          "<< /Type /XObject /Subtype /Image /Width " + img.width +
+          " /Height " + img.height +
+          " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " +
+          img.binary.length + " >>\nstream\n" + img.binary + "\nendstream";
+
+        const stream = "q\n595 0 0 842 0 0 cm\n/Im0 Do\nQ";
+        objects[contentId] =
+          "<< /Length " + stream.length + " >>\nstream\n" +
+          stream + "\nendstream";
+
+        objects[pageId] =
+          "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] " +
+          "/Resources << /XObject << /Im0 " + imageId + " 0 R >> >> " +
+          "/Contents " + contentId + " 0 R >>";
+      });
+
+      objects[2] = "<< /Type /Pages /Kids [" +
+        pageIds.map(id => id + " 0 R").join(" ") +
+        "] /Count " + pageIds.length + " >>";
+
+      let pdf = "%PDF-1.4\n";
+      const offsets = [0];
+      for (let i = 1; i < objects.length; i++) {
+        offsets[i] = pdf.length;
+        pdf += i + " 0 obj\n" + objects[i] + "\nendobj\n";
       }
 
-      commands.push("0 0 0 rg");
-      write("Page " + (pages.length + 1), 475, 25, 10);
-      pages.push(commands.join("\n"));
-    }
+      const xref = pdf.length;
+      pdf += "xref\n0 " + objects.length + "\n";
+      pdf += "0000000000 65535 f \n";
+      for (let i = 1; i < objects.length; i++) {
+        pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
+      }
+      pdf += "trailer\n<< /Size " + objects.length +
+        " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
 
-    // Simple offline PDF file with embedded page content
-    const objects = [];
-    const pageIds = [];
+      const bytes = new Uint8Array(pdf.length);
+      for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 255;
+      const blob = new Blob([bytes], {type: "application/pdf"});
+      const fileName = "Farooq-Patwari-Report-" +
+        new Date().toISOString().slice(0,10) + ".pdf";
 
-    objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
-    objects[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
-
-    pages.forEach((content, index) => {
-      const contentId = 4 + index * 2;
-      const pageId = contentId + 1;
-      pageIds.push(pageId);
-
-      objects[contentId] = "<< /Length " + content.length +
-        " >>\nstream\n" + content + "\nendstream";
-
-      objects[pageId] = "<< /Type /Page /Parent 2 0 R " +
-        "/MediaBox [0 0 595 842] " +
-        "/Resources << /Font << /F1 3 0 R >> >> " +
-        "/Contents " + contentId + " 0 R >>";
-    });
-
-    objects[2] = "<< /Type /Pages /Kids [" +
-      pageIds.map(id => id + " 0 R").join(" ") +
-      "] /Count " + pageIds.length + " >>";
-
-    let pdf = "%PDF-1.4\n";
-    const offsets = [0];
-
-    for (let i = 1; i < objects.length; i++) {
-      offsets[i] = pdf.length;
-      pdf += i + " 0 obj\n" + objects[i] + "\nendobj\n";
-    }
-
-    const xref = pdf.length;
-    pdf += "xref\n0 " + objects.length + "\n";
-    pdf += "0000000000 65535 f \n";
-
-    for (let i = 1; i < objects.length; i++) {
-      pdf += String(offsets[i]).padStart(10, "0") + " 00000 n \n";
-    }
-
-    pdf += "trailer\n<< /Size " + objects.length +
-      " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
-
-    const blob = new Blob([pdf], {type: "application/pdf"});
-    const fileName = "Farooq-Patwari-Report-" +
-      new Date().toISOString().slice(0,10) + ".pdf";
-
-    const nativeBridge = window.CNCNativeShare;
-    if (nativeBridge &&
-        nativeBridge.Capacitor &&
-        nativeBridge.Capacitor.isNativePlatform() &&
-        nativeBridge.PdfSaver) {
-
-      (async function() {
-        try {
-          const buffer = await blob.arrayBuffer();
-          const bytes = new Uint8Array(buffer);
-          let binary = "";
-          const chunkSize = 0x8000;
-
-          for (let i = 0; i < bytes.length; i += chunkSize) {
-            binary += String.fromCharCode.apply(
-              null, bytes.subarray(i, Math.min(i + chunkSize, bytes.length))
-            );
-          }
-
-          const result = await nativeBridge.PdfSaver.savePdf({
-            data: btoa(binary),
-            fileName: fileName
-          });
-
-          if (result && result.success) {
-            alert("PDF کامیابی سے منتخب کردہ جگہ پر محفوظ ہوگئی۔");
-          }
-        } catch (error) {
-          console.error("PDF Save As failed:", error);
-          alert("PDF محفوظ نہیں ہوسکی: " +
-            (error && error.message ? error.message : String(error)));
+      const nativeBridge = window.CNCNativeShare;
+      if (nativeBridge && nativeBridge.Capacitor &&
+          nativeBridge.Capacitor.isNativePlatform() && nativeBridge.PdfSaver) {
+        const buffer = await blob.arrayBuffer();
+        const dataBytes = new Uint8Array(buffer);
+        let binary = "";
+        const chunkSize = 0x8000;
+        for (let i = 0; i < dataBytes.length; i += chunkSize) {
+          binary += String.fromCharCode.apply(
+            null, dataBytes.subarray(i, Math.min(i + chunkSize, dataBytes.length))
+          );
         }
-      })();
+        const result = await nativeBridge.PdfSaver.savePdf({
+          data: btoa(binary),
+          fileName
+        });
+        if (result && result.success) alert("برانڈڈ PDF کامیابی سے محفوظ ہوگئی۔");
+        return;
+      }
 
-      return;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    } catch (error) {
+      console.error("Branded Patwari PDF failed:", error);
+      alert("PDF تیار نہیں ہو سکی: " +
+        (error && error.message ? error.message : String(error)));
     }
-
-    // Browser fallback for non-Android environments.
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 30000);
   };
 
   document.addEventListener("DOMContentLoaded",function(){
@@ -2701,6 +2768,111 @@ img {
 #ledger .ledger-bill-menu[open] .ledger-bill-menu-items{position:absolute;z-index:50;bottom:43px;left:0;min-width:155px;padding:7px;background:#fff;border:1px solid #9bbbe8;border-radius:10px;box-shadow:0 5px 18px #173f7a30;display:flex;flex-direction:column;gap:5px}
 #ledger .ledger-bill-menu-items button{width:100%;text-align:center}
 #ledger .ledger-empty{padding:18px;text-align:center;color:#64748b;background:#f8fafc;border:1px dashed #9bbbe8;border-radius:9px}
+</style>
+
+
+<style id="farooq-ledger-mobile-final-fix">
+/* Fit all four billbook columns to the phone width */
+#ledger .ledger-book-scroll{width:100%;max-width:100%;overflow-x:hidden;padding:6px;box-sizing:border-box}
+#ledger .ledger-book-heading,#ledger .ledger-book-row{
+  display:grid;
+  grid-template-columns:minmax(0,.78fr) minmax(0,1.45fr) minmax(0,.9fr) minmax(0,.95fr);
+  width:100%;min-width:0;direction:rtl;box-sizing:border-box
+}
+#ledger .ledger-entry-card{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+#ledger .ledger-book-heading span{padding:9px 2px;font-size:clamp(9px,2.7vw,12px);overflow-wrap:anywhere}
+#ledger .ledger-book-cell{
+  min-width:0;padding:8px 3px;font-size:clamp(9px,2.7vw,12px);
+  overflow-wrap:anywhere;word-break:break-word;box-sizing:border-box
+}
+#ledger .ledger-book-amount{font-size:clamp(9px,2.8vw,12px)}
+#ledger .ledger-book-actionbar{padding:7px;gap:7px}
+#ledger .ledger-entry-actions{gap:5px}
+#ledger .ledger-entry-actions button{max-width:100%;font-size:12px;padding:7px 9px}
+#ledger .ledger-bill-menu[open] .ledger-bill-menu-items{
+  position:fixed!important;z-index:999999!important;
+  left:12px!important;right:12px!important;
+  bottom:calc(14px + env(safe-area-inset-bottom))!important;
+  top:auto!important;width:auto!important;min-width:0!important;
+  max-height:65vh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:12px!important;border-radius:14px!important;
+  box-shadow:0 8px 35px #0005!important;
+  background:#fff!important
+}
+#ledger .ledger-bill-menu-items button{
+  width:100%;min-height:44px;margin:0!important;
+  font-size:15px!important;position:relative;z-index:1
+}
+@media(max-width:360px){
+  #ledger .ledger-book-heading span{font-size:9px;padding:8px 1px}
+  #ledger .ledger-book-cell{padding:7px 2px;font-size:9px}
+}
+</style>
+
+
+<style id="farooq-customer-mobile-menu-final">
+/* کسٹمر کارڈ کی تفصیل: فون پر مختصر اور واضح */
+.customer-history-details{
+  margin-top:9px;border:1px solid #c7d9f2;border-radius:10px;
+  overflow:hidden;background:#fff;max-width:100%;
+}
+.customer-history-details>summary{
+  cursor:pointer;list-style:none;padding:10px 12px;
+  background:#eaf2ff;color:#173f7a;font-size:14px;
+  font-weight:800;text-align:right;
+}
+.customer-history-details>summary::-webkit-details-marker{display:none}
+.customer-history-list{
+  display:flex;flex-direction:column;gap:6px;padding:7px;
+  max-width:100%;max-height:48vh;overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.customer-history-entry{
+  min-width:0;padding:8px 9px;border:1px solid #d7e3f2;
+  border-radius:8px;background:#f8fbff;font-size:12px;
+  line-height:1.55;overflow-wrap:anywhere;word-break:break-word;
+}
+.customer-history-top,.customer-history-bottom{
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:5px;
+}
+.customer-history-date{color:#667085;font-size:11px}
+.customer-history-kind{color:#173f7a;font-weight:800}
+.customer-history-detail{padding:5px 0;color:#24364d}
+.customer-history-bottom{border-top:1px solid #e1eaf6;padding-top:5px}
+.customer-history-bottom strong{white-space:nowrap}
+@media(max-width:380px){
+  .customer-history-details>summary{font-size:12px;padding:9px}
+  .customer-history-entry{font-size:11px;padding:7px}
+}
+
+/* تین نقطوں کا مینو: موبائل پر سامنے، مکمل اور قابلِ لمس */
+#ledger .ledger-entry-card,
+#ledger .ledger-entry-list,
+#ledger .ledger-book-scroll{overflow:visible!important}
+#ledger .ledger-bill-menu{position:relative;z-index:20}
+#ledger .ledger-bill-menu summary{
+  position:relative;z-index:21;min-width:44px;min-height:44px;
+  touch-action:manipulation;
+}
+#ledger .ledger-bill-menu[open] .ledger-bill-menu-items{
+  position:fixed!important;z-index:2147483000!important;
+  left:12px!important;right:12px!important;
+  top:auto!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;
+  width:auto!important;min-width:0!important;
+  max-height:65vh!important;overflow-y:auto!important;
+  display:flex!important;flex-direction:column!important;gap:7px!important;
+  padding:12px!important;background:#fff!important;
+  border:1px solid #9bbbe8!important;border-radius:14px!important;
+  box-shadow:0 8px 35px #0006!important;
+  -webkit-overflow-scrolling:touch;
+}
+#ledger .ledger-bill-menu-items button{
+  display:block!important;width:100%!important;min-height:46px!important;
+  margin:0!important;padding:10px!important;font-size:14px!important;
+  position:relative!important;z-index:1!important;
+  white-space:normal!important;touch-action:manipulation;
+}
 </style>
 
 </body></html>
