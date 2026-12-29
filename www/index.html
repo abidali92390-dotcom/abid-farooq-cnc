@@ -513,6 +513,48 @@ body.farooq-home .farooq-home-options {
 body.farooq-cnc-folder #farooqBackArrow { display:block!important; }
 </style>
 
+
+<style id="ledger-book-style">
+/* FAROOQ CNC - COLORFUL LEDGER BOOK CARDS */
+#ledger .ledger-entry-list{display:flex;flex-direction:column;gap:13px;margin-top:13px;width:100%;min-width:0}
+#ledger .ledger-entry-card{display:block;width:100%;min-width:0;box-sizing:border-box;background:#fff;border:1.5px solid #9bbbe8;border-radius:13px;overflow:visible;box-shadow:0 3px 10px rgba(23,63,122,.09);padding:11px}
+#ledger .ledger-entry-head{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap;background:#173f7a;color:#fff;border-radius:8px;padding:9px 10px}
+#ledger .ledger-entry-kind{font-weight:900;font-size:13px;color:#fff}
+#ledger .ledger-entry-date{font-weight:800;font-size:13px;color:#fff;direction:ltr;text-align:left}
+#ledger .ledger-entry-date small{display:inline-block;color:#e8f0fc;font-size:11px;margin-right:4px}
+#ledger .ledger-entry-index{background:#fff;color:#173f7a;border-radius:6px;padding:3px 7px;font-size:11px;font-weight:900}
+#ledger .ledger-entry-detail{margin:10px 1px;padding:10px;background:#f1f6ff;border-right:4px solid #bd3030;border-radius:7px;color:#173f7a;font-weight:800;font-size:15px;line-height:1.65;overflow-wrap:anywhere;word-break:normal}
+#ledger .ledger-auto-note{display:block;color:#667085;font-size:11px;font-weight:500;margin-top:4px}
+#ledger .ledger-entry-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#ledger .ledger-value{min-width:0;text-align:center;border:1px solid #c8d9f0;border-radius:8px;padding:9px 4px;background:#f7faff}
+#ledger .ledger-value small{display:block;color:#173f7a;font-size:11px;font-weight:800;margin-bottom:5px}
+#ledger .ledger-value strong{display:block;color:#bd3030;font-size:14px;font-weight:900;direction:ltr;white-space:nowrap}
+#ledger .ledger-entry-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:9px;padding-top:9px;border-top:1px solid #d7e3f2}
+#ledger .ledger-running{display:flex;flex-direction:column;gap:3px}
+#ledger .ledger-running small{font-size:11px;color:#667085}
+#ledger .ledger-running strong{font-size:16px;color:#173f7a;font-weight:900}
+#ledger .ledger-entry-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap}
+#ledger .ledger-entry-actions button{font-size:11px;padding:7px 9px;margin:0;min-height:34px}
+#ledger .ledger-bill-menu{position:relative}
+#ledger .ledger-bill-menu summary{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:9px;background:#173f7a;color:#fff;font-size:28px;font-weight:900;cursor:pointer;list-style:none}
+#ledger .ledger-bill-menu summary::-webkit-details-marker{display:none}
+#ledger .ledger-bill-menu[open] .ledger-bill-menu-items{position:absolute;z-index:30;bottom:46px;left:0;min-width:155px;padding:7px;background:#fff;border:1px solid #9bbbe8;border-radius:10px;box-shadow:0 5px 18px #173f7a30;display:flex;flex-direction:column;gap:5px}
+#ledger .ledger-bill-menu-items button{width:100%;text-align:center}
+#ledger .ledger-empty{text-align:center;padding:22px;background:#fff;border:1px dashed #9bbbe8;border-radius:10px;color:#667085}
+#ledger .ledger-receipt .ledger-entry-head{background:#bd3030}
+#ledger .ledger-payment .ledger-entry-head{background:#173f7a}
+@media(max-width:420px){
+ #ledger .ledger-entry-card{padding:8px}
+ #ledger .ledger-entry-head{padding:8px}
+ #ledger .ledger-entry-date{font-size:12px}
+ #ledger .ledger-entry-values{gap:5px}
+ #ledger .ledger-value{padding:8px 2px}
+ #ledger .ledger-value small{font-size:10px}
+ #ledger .ledger-value strong{font-size:12px}
+ #ledger .ledger-entry-actions{width:100%;justify-content:flex-start}
+}
+</style>
+
 </head>
 <body>
 <header class="app-header app-header-reference">
@@ -603,8 +645,15 @@ body.farooq-cnc-folder #farooqBackArrow { display:block!important; }
 <button class="secondary" onclick="clearTxn()">صاف کریں</button>
 </div>
 </div>
-<h3>مکمل کھاتہ</h3>
-<div class="tablewrap"><table><thead><tr><th>تاریخ / وقت</th><th>تفصیل</th><th>کام کی رقم</th><th>وصولی</th><th>ادائیگی</th><th>بقایا</th><th>اختیارات</th></tr></thead><tbody id="txnRows"></tbody></table></div>
+<details id="ledgerDetailSection" class="ledger-detail-section">
+ <summary>تفصیل <span>تمام بل اور کھاتے کی انٹریاں</span></summary>
+ <div class="ledger-book-scroll">
+  <div class="ledger-book-heading">
+   <span>کسٹمر نام</span><span>کام کی تفصیل</span><span>رقم</span><span>تاریخ</span>
+  </div>
+  <div id="txnRows" class="ledger-entry-list" aria-live="polite"></div>
+ </div>
+</details>
 </section>
 <section id="backup" class="panel hidden"><h2>Backup &amp; Restore</h2><p class="notice">بیک اپ میں پرانے بل، کسٹمر کھاتے، تمام وصولیاں اور ادائیگیاں شامل ہوں گی۔ نئی فائل محفوظ جگہ پر رکھیں۔ Import موجودہ ریکارڈ کو مٹائے بغیر ID کے مطابق ریکارڈ ملائے گا۔</p><div class="actions"><button onclick="exportData()">Export Backup</button><button class="light" onclick="importData()">Import Backup</button><input id="importFile" type="file" accept=".json,application/json,application/octet-stream" class="hidden" onchange="importData(event)"><button onclick="window.createCloudBackup?.()">ابھی آن لائن بیک اپ بنائیں</button><button class="secondary" onclick="window.loadCloudBackups?.()">آن لائن بیک اپ فہرست</button></div><h3>Online Backup</h3><div id="cloudBackupList" class="notice">آن لائن اکاؤنٹ میں لاگ اِن کرکے فہرست دیکھیں۔</div></section>
 <section id="security" class="panel hidden"><h2>PIN اور سکیورٹی</h2><p class="notice">PIN لاک ایپ کھلنے اور دوبارہ سامنے آنے پر کام کرے گا۔ PIN موبائل میں hash کی صورت محفوظ ہوگا۔ اگر فنگرپرنٹ کی سہولت فعال نہ ہو تو PIN استعمال کریں۔</p><div class="actions"><button onclick="changePin()">PIN تبدیل کریں</button><button class="secondary" onclick="enableBiometric()">فنگرپرنٹ فعال کریں</button><button class="light" onclick="testBiometric()">فنگرپرنٹ چیک کریں</button></div><p id="bioStatus" class="notice">فنگرپرنٹ کے لیے native Android biometric plugin انسٹال ہونا ضروری ہے۔</p></section>
@@ -1353,7 +1402,62 @@ async function deleteCustomer(id){
  persist();renderBills();renderCustomers();renderReceivables();
  await appAlert('کسٹمر کا مکمل ریکارڈ Delete ہوگیا۔');
 }
-function renderCustomers(){migrateBills();let s=norm(searchCustomers.value),list=customers.filter(c=>!s||norm(c.name+' '+c.phone).includes(s)).sort((a,b)=>a.name.localeCompare(b.name,'ur'));customerRows.innerHTML=list.map(c=>{let bal=netBalance(c.id),count=bills.filter(b=>b.customerId===c.id).length;let state=bal>0?`کسٹمر نے ہمیں دینے ہیں: Rs ${money(bal)}`:bal<0?`ہم نے کسٹمر کو دینے ہیں: Rs ${money(-bal)}`:'حساب برابر ہے';return `<div class="customer-card"><h3>${esc(c.name)} <span class="badge">${count} بل</span></h3><div class="muted">${esc(c.phone||'موبائل درج نہیں')}</div><p class="${bal>0?'positive':bal<0?'negative':''}">${state}</p><div class="actions"><button onclick="openLedger('${c.id}')">کھاتہ کھولیں</button><button class="secondary" onclick="editCustomer('${c.id}')">کسٹمر تبدیل کریں</button><button onclick="shareCustomerBills('${c.id}')">WhatsApp بل</button><button class="customer-delete-btn" title="مکمل کسٹمر ریکارڈ Delete کریں" aria-label="کسٹمر Delete کریں" onclick="deleteCustomer('${c.id}')">🗑</button></div></div>`}).join('')||'<div class="empty">کسٹمر ریکارڈ موجود نہیں۔</div>';countBills.textContent=bills.length;sumTotal.textContent=money(bills.reduce((s,b)=>s+Number(b.total||0),0));sumReceived.textContent=money(bills.reduce((s,b)=>s+Number(b.received||0),0));sumBalance.textContent=money(customers.reduce((s,c)=>s+netBalance(c.id),0))}
+function renderCustomers(){
+ migrateBills();
+ let s=norm(searchCustomers.value);
+ let list=customers.filter(c=>!s||norm(c.name+' '+c.phone).includes(s)).sort((a,b)=>a.name.localeCompare(b.name,'ur'));
+ customerRows.innerHTML=list.map(c=>{
+  let bal=netBalance(c.id);
+  let count=bills.filter(b=>b.customerId===c.id).length;
+  let state=bal>0?`کسٹمر نے ہمیں دینے ہیں: Rs ${money(bal)}`:bal<0?`ہم نے کسٹمر کو دینے ہیں: Rs ${money(-bal)}`:'حساب برابر ہے';
+  let history=transactions.filter(t=>t.customerId===c.id).sort((a,b)=>Number(a.timestamp||0)-Number(b.timestamp||0));
+  let running=0;
+  let entries=history.map(t=>{
+   let amount=Number(t.amount)||0;
+   running+=(t.type==='charge'?amount:-amount);
+   let source=t.sourceBillId?bills.find(b=>b.id===t.sourceBillId):null;
+   let dateText='تاریخ دستیاب نہیں';
+   let savedDate=source&&source.date?source.date:null;
+   let dt=null;
+   if(savedDate){
+    let candidate=new Date(String(savedDate).length===10?savedDate+'T12:00:00':savedDate);
+    if(!isNaN(candidate.getTime()))dt=candidate;
+   }
+   if(!dt&&t.timestamp){
+    let candidate=new Date(Number(t.timestamp));
+    if(!isNaN(candidate.getTime()))dt=candidate;
+   }
+   if(dt)dateText=dt.toLocaleDateString('en-PK');
+   let kind=t.type==='charge'?'کام کی انٹری':t.type==='receipt'?'رقم وصولی':t.type==='payment'?'ادائیگی':'بل انٹری';
+   let detail=t.note||(source?source.detail:'')||kind;
+   let amountLabel=t.type==='charge'?'کام کی رقم':t.type==='receipt'?'وصول شدہ رقم':t.type==='payment'?'ادائیگی':'رقم';
+   return `<article class="customer-history-entry">
+    <div class="customer-history-top"><span class="customer-history-date">${esc(dateText)}</span><span class="customer-history-kind">${kind}</span></div>
+    <div class="customer-history-detail">${esc(detail)}</div>
+    <div class="customer-history-bottom"><span>${amountLabel}: <strong class="${t.type==='charge'?'positive':'negative'}">Rs ${money(amount)}</strong></span><span>بقایا: <strong>Rs ${money(running)}</strong></span></div>
+   </article>`;
+  }).join('');
+  return `<div class="customer-card">
+   <h3>${esc(c.name)} <span class="badge">${count} بل</span></h3>
+   <div class="muted">${esc(c.phone||'موبائل درج نہیں')}</div>
+   <p class="${bal>0?'positive':bal<0?'negative':''}">${state}</p>
+   <div class="actions">
+    <button onclick="openLedger('${c.id}')">کھاتہ کھولیں</button>
+    <button class="secondary" onclick="editCustomer('${c.id}')">کسٹمر تبدیل کریں</button>
+    <button onclick="shareCustomerBills('${c.id}')">WhatsApp بل</button>
+    <button class="customer-delete-btn" title="مکمل کسٹمر ریکارڈ Delete کریں" aria-label="کسٹمر Delete کریں" onclick="deleteCustomer('${c.id}')">🗑</button>
+   </div>
+   <details class="customer-history-details">
+    <summary>کام اور کھاتے کی مکمل تفصیل (${history.length})</summary>
+    <div class="customer-history-list">${entries||'<div class="empty">اس کسٹمر کی کوئی انٹری موجود نہیں۔</div>'}</div>
+   </details>
+  </div>`;
+ }).join('')||'<div class="empty">کسٹمر ریکارڈ موجود نہیں۔</div>';
+ countBills.textContent=bills.length;
+ sumTotal.textContent=money(bills.reduce((s,b)=>s+Number(b.total||0),0));
+ sumReceived.textContent=money(bills.reduce((s,b)=>s+Number(b.received||0),0));
+ sumBalance.textContent=money(customers.reduce((s,c)=>s+netBalance(c.id),0));
+}
 async function editCustomer(id){let c=customers.find(x=>x.id===id);if(!c)return;let n=await appPrompt('کسٹمر کا نام',c.name);if(n===null)return;if(!n.trim())return await appAlert('نام خالی نہیں ہو سکتا۔');let p=await appPrompt('موبائل نمبر',c.phone||'');if(p===null)return;c.name=n.trim();c.phone=p.trim();c.updated=Date.now();c.identityKey=norm(c.name)+'|'+normPhone(c.phone);bills.forEach(b=>{if(b.customerId===id){b.customer=c.name;b.phone=c.phone}});persist();renderCustomers()}
 function openLedger(id){activeCustomerId=id;show('ledger');renderLedger()}
 async function shareLedgerWork(id){try{let t=transactions.find(x=>String(x.id)===String(id));if(!t||t.type!=='charge')return;let c=customers.find(x=>x.id===t.customerId);if(!c)return;let source=t.sourceBillId?bills.find(b=>b.id===t.sourceBillId):null;let amount=Number(t.amount)||0;let items=source?billItemsFrom(source):[{detail:t.note||'کام کی انٹری',qty:1,rate:amount,amount}];let date=new Date(t.timestamp).toLocaleDateString('en-PK');let b={no:'کھاتہ کام',date,customer:c.name,phone:c.phone||'',items,total:amount,received:0};let blob=await createInvoicePng(b);let plugin=window.Capacitor&&window.Capacitor.registerPlugin?window.Capacitor.registerPlugin('DirectWhatsAppShare'):null;if(!plugin||!plugin.shareImage)throw Error('Direct WhatsApp پلگ اِن دستیاب نہیں۔ نئی APK درکار ہے۔');let data=await blobToBase64(blob);await plugin.shareImage({data,fileName:'Farooq-Sons-Work-'+String(t.id).replace(/[^a-zA-Z0-9_-]/g,'_')+'.png'})}catch(e){console.error('Ledger work PNG failed:',e);await appAlert('کام کی PNG شیئر نہیں ہو سکی: '+(e.message||'نامعلوم مسئلہ'))}}
@@ -1415,8 +1519,46 @@ async function deleteLedgerBill(id){
   await appAlert('بل اور اس کے متعلقہ کھاتہ اندراج حذف ہو گئے ہیں۔');
 }
 
-function renderLedger(){let c=customers.find(x=>x.id===activeCustomerId);if(!c)return;ledgerTitle.textContent='کھاتہ: '+c.name;let list=transactions.filter(t=>t.customerId===c.id).sort((a,b)=>a.timestamp-b.timestamp),bal=netBalance(c.id),state=bal>0?`کسٹمر نے ہمیں دینے ہیں: Rs ${money(bal)}`:bal<0?`ہم نے کسٹمر کو دینے ہیں: Rs ${money(-bal)}`:'حساب برابر ہے';ledgerSummary.innerHTML=`<div class="stat"><small>موجودہ کھاتہ</small><strong class="${bal>0?'positive':bal<0?'negative':''}">${state}</strong></div><div class="stat"><small>کل انٹریاں</small><strong>${list.length}</strong></div>`;let running=0;txnRows.innerHTML=list.map(t=>{running+=(t.type==='charge'?Number(t.amount):-Number(t.amount));let date=new Date(t.timestamp).toLocaleString('en-PK');return `<tr><td>${esc(date)}</td><td>${esc(t.note||typeLabel(t.type))}${t.system?'<br><small class="muted">پرانے بل سے خودکار انٹری</small>':''}</td><td>${t.type==='charge'?money(t.amount):'—'}</td><td>${t.type==='receipt'?money(t.amount):'—'}</td><td>${t.type==='payment'?money(t.amount):'—'}</td><td>${money(running)}</td><td>${t.type==='charge'&&t.sourceBillId?`<details class="ledger-bill-menu"><summary title="بل کے اختیارات">⋮</summary><div class="ledger-bill-menu-items"><button class="secondary" onclick="editBill('${t.sourceBillId}')">بل ایڈٹ</button><button class="secondary" onclick="renameLedgerBill('${t.sourceBillId}')">رینیم</button><button class="secondary" onclick="adjustLedgerBillBalance('${t.sourceBillId}')">بقایا ایڈجسٹ</button><button class="secondary" onclick="shareLedgerWork('${t.id}')">WhatsApp PNG</button><button class="danger" onclick="deleteLedgerBill('${t.sourceBillId}')">ڈیلیٹ</button></div></details>`:t.type==='charge'?`<button class="secondary" onclick="shareLedgerWork('${t.id}')">WhatsApp</button>`:''} ${t.system?'—':`<button class="secondary" onclick="editTxn('${t.id}')">تبدیل</button> <button class="danger" onclick="deleteTxn('${t.id}')">Delete</button>`}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">ابھی کھاتہ انٹری موجود نہیں۔</td></tr>'}
-function typeLabel(t){return t==='receipt'?'کسٹمر سے وصولی':t==='charge'?'کسٹمر کے لیے کام':t==='payment'?'کسٹمر کو ادائیگی':'بل کی رقم'}
+function typeLabel(type){return type==='charge'?'کام کی انٹری':type==='receipt'?'رقم وصولی':type==='payment'?'ادائیگی':'بل انٹری';}
+function renderLedger(){
+ let c=customers.find(x=>x.id===activeCustomerId);
+ if(!c)return;
+ ledgerTitle.textContent='کھاتہ: '+c.name;
+ let list=transactions.filter(t=>t.customerId===c.id).sort((a,b)=>a.timestamp-b.timestamp);
+ let bal=netBalance(c.id);
+ let state=bal>0?`کسٹمر نے ہمیں دینے ہیں: Rs ${money(bal)}`:bal<0?`ہم نے کسٹمر کو دینے ہیں: Rs ${money(-bal)}`:'حساب برابر ہے';
+ ledgerSummary.innerHTML=`<div class="stat"><small>موجودہ کھاتہ</small><strong class="${bal>0?'positive':bal<0?'negative':''}">${state}</strong></div><div class="stat"><small>کل انٹریاں</small><strong>${list.length}</strong></div>`;
+ let running=0;
+ txnRows.innerHTML=list.map((t,index)=>{
+   running+=(t.type==='charge'?Number(t.amount):-Number(t.amount));
+   let dt=new Date(t.timestamp);
+   let date=Number.isNaN(dt.getTime())?'تاریخ دستیاب نہیں':dt.toLocaleDateString('en-PK');
+   let time=Number.isNaN(dt.getTime())?'':dt.toLocaleTimeString('en-PK');
+   let kind=t.type==='charge'?'کام کی انٹری':t.type==='receipt'?'رقم وصولی':t.type==='payment'?'ادائیگی':'بل انٹری';
+   let amountText=(t.type==='charge'?'کام: ':t.type==='receipt'?'وصولی: ':t.type==='payment'?'ادائیگی: ':'بل: ')+`Rs ${money(t.amount)}`;
+   let action='';
+   if(t.type==='charge'&&t.sourceBillId){
+     action=`<details class="ledger-bill-menu"><summary title="بل کے اختیارات">⋮</summary><div class="ledger-bill-menu-items"><button class="secondary" onclick="editBill('${t.sourceBillId}')">بل ایڈٹ</button><button class="secondary" onclick="renameLedgerBill('${t.sourceBillId}')">رینیم</button><button class="secondary" onclick="adjustLedgerBillBalance('${t.sourceBillId}')">بقایا ایڈجسٹ</button><button class="secondary" onclick="shareLedgerWork('${t.id}')">WhatsApp PNG</button><button class="danger" onclick="deleteLedgerBill('${t.sourceBillId}')">ڈیلیٹ</button></div></details>`;
+   }else if(t.type==='charge'){
+     action=`<button class="secondary" onclick="shareLedgerWork('${t.id}')">WhatsApp PNG</button>`;
+   }
+   if(!t.system){
+     action+=`<button class="secondary" onclick="editTxn('${t.id}')">تبدیل</button><button class="danger" onclick="deleteTxn('${t.id}')">Delete</button>`;
+   }
+   return `<article class="ledger-entry-card ledger-${t.type}">
+     <div class="ledger-book-row">
+       <div class="ledger-book-cell ledger-book-customer" data-label="کسٹمر نام">${esc(c.name)}</div>
+       <div class="ledger-book-cell ledger-book-detail" data-label="کام کی تفصیل">${esc(t.note||typeLabel(t.type))}${t.system?'<small class="ledger-auto-note">پرانے بل سے خودکار انٹری</small>':''}</div>
+       <div class="ledger-book-cell ledger-book-amount" data-label="رقم">${esc(amountText)}</div>
+       <div class="ledger-book-cell ledger-book-date" data-label="تاریخ">${esc(date)}<small>${esc(time)}</small></div>
+     </div>
+     <div class="ledger-book-actionbar">
+       <div class="ledger-running"><small>اس انٹری کے بعد بقایا</small><strong>Rs ${money(running)}</strong></div>
+       <div class="ledger-entry-actions">${action||'—'}</div>
+     </div>
+   </article>`;
+ }).join('')||'<div class="ledger-empty">ابھی کھاتہ انٹری موجود نہیں۔</div>';
+}
 function openTxn(type){txnId.value='';txnType.value=type;txnAmount.value='';txnDate.value=dateTimeLocal();txnNote.value='';document.getElementById('txnFormTitle').textContent=type==='charge'?'نئے کام کی انٹری':'رقم وصول کرنے کی انٹری';document.getElementById('txnNoteLabel').textContent=type==='charge'?'کام کی تفصیل':'وصولی کی تفصیل';document.getElementById('txnNote').placeholder=type==='charge'?'مثلاً CNC کٹنگ، ڈیزائن یا دروازے کا کام':'مثلاً ایڈوانس یا مکمل رقم وصول';document.querySelector('#ledger .panel').scrollIntoView({behavior:'smooth'});txnNote.focus()}
 function clearTxn(){txnId.value='';txnAmount.value='';txnNote.value='';txnDate.value=dateTimeLocal()}
 async function saveTxn(){let c=customers.find(x=>x.id===activeCustomerId),amount=Number(txnAmount.value),type=txnType.value,stamp=new Date(txnDate.value).getTime(),note=txnNote.value.trim();if(!c)return;if(!(amount>0)||!Number.isFinite(amount)){await appAlert('درست رقم درج کریں۔');return}if(!Number.isFinite(stamp)){await appAlert('تاریخ اور وقت درست درج کریں۔');return}if(type==='charge'&&!note){await appAlert('کام کی تفصیل ضرور درج کریں۔');return}let id=txnId.value||uid('t'),old=transactions.find(x=>x.id===id);let t={id,customerId:c.id,type,amount,note:note||typeLabel(type),timestamp:stamp,updated:Date.now(),created:old?.created||Date.now()};upsertTxn(t);persist();clearTxn();renderLedger();await appAlert(type==='charge'?'کام اور رقم کسٹمر کے کھاتے میں شامل ہوگئے۔':'وصولی کھاتے میں محفوظ ہوگئی۔')}
@@ -2432,6 +2574,81 @@ img {
   -webkit-user-drag:none;
   user-select:none;
 }
+
+
+/* Customer expanded billbook history */
+#customers .customer-history-details{
+ margin-top:14px;
+ border:1px solid #cbd8eb;
+ border-radius:12px;
+ background:#f7f9fd;
+ overflow:hidden;
+}
+#customers .customer-history-details>summary{
+ cursor:pointer;
+ list-style:none;
+ padding:13px 14px;
+ color:#123b78;
+ background:#e8effb;
+ font-weight:800;
+ text-align:right;
+}
+#customers .customer-history-details>summary::-webkit-details-marker{display:none}
+#customers .customer-history-details>summary:after{
+ content:"+";
+ float:left;
+ font-size:20px;
+ line-height:18px;
+}
+#customers .customer-history-details[open]>summary:after{content:"−"}
+#customers .customer-history-list{
+ display:flex;
+ flex-direction:column;
+ gap:9px;
+ padding:10px;
+}
+#customers .customer-history-entry{
+ border:1px solid #c9d6e9;
+ border-right:4px solid #174b91;
+ border-radius:10px;
+ background:#fff;
+ padding:11px 12px;
+ direction:rtl;
+ text-align:right;
+ box-shadow:0 2px 5px rgba(20,55,100,.06);
+}
+#customers .customer-history-top,
+#customers .customer-history-bottom{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ gap:7px 12px;
+}
+#customers .customer-history-date{
+ color:#123f80;
+ font-weight:800;
+}
+#customers .customer-history-kind{
+ color:#a52a2a;
+ font-size:12px;
+ font-weight:800;
+}
+#customers .customer-history-detail{
+ margin:9px 0;
+ padding:8px 9px;
+ border-top:1px solid #e2e8f1;
+ border-bottom:1px solid #e2e8f1;
+ color:#202b3b;
+ line-height:1.7;
+ overflow-wrap:anywhere;
+}
+#customers .customer-history-bottom{
+ color:#34445b;
+ font-size:13px;
+}
+#customers .customer-history-bottom strong{font-weight:900}
+
 </style>
 
 
@@ -2453,5 +2670,37 @@ img {
   },{capture:true});
 })();
 </script>
+
+
+<style id="farooq-ledger-detail-book">
+#ledger .ledger-detail-section{margin-top:16px;border:1.5px solid #9bbbe8;border-radius:13px;background:#fff;overflow:visible}
+#ledger .ledger-detail-section>summary{list-style:none;cursor:pointer;padding:14px 16px;background:#eaf2ff;color:#173f7a;font-size:18px;font-weight:900;border-radius:11px}
+#ledger .ledger-detail-section>summary::-webkit-details-marker{display:none}
+#ledger .ledger-detail-section>summary:after{content:"＋";float:left;font-size:20px}
+#ledger .ledger-detail-section[open]>summary:after{content:"−"}
+#ledger .ledger-detail-section>summary span{display:block;font-size:12px;font-weight:500;color:#526b91;margin-top:3px}
+#ledger .ledger-book-scroll{width:100%;overflow-x:auto;padding:10px;box-sizing:border-box}
+#ledger .ledger-book-heading,#ledger .ledger-book-row{display:grid;grid-template-columns:minmax(105px,1.05fr) minmax(170px,2fr) minmax(105px,1fr) minmax(105px,1fr);min-width:590px;direction:rtl}
+#ledger .ledger-book-heading{background:#173f7a;color:#fff;border-radius:8px 8px 0 0;font-weight:800}
+#ledger .ledger-book-heading span{padding:11px 8px;text-align:center;border-left:1px solid #ffffff55;font-size:13px}
+#ledger .ledger-entry-list{display:flex;flex-direction:column;gap:9px;margin-top:0}
+#ledger .ledger-entry-card{display:block;min-width:590px;width:100%;box-sizing:border-box;background:#fff;border:1px solid #9bbbe8;border-top:0;border-radius:0;overflow:visible;padding:0;box-shadow:0 2px 5px #173f7a12}
+#ledger .ledger-book-cell{padding:12px 9px;text-align:center;display:flex;align-items:center;justify-content:center;flex-direction:column;overflow-wrap:anywhere;border-left:1px solid #d5e2f5;color:#173f7a;font-size:13px;min-height:48px}
+#ledger .ledger-book-cell:last-child{border-left:0}
+#ledger .ledger-book-detail{align-items:flex-start;text-align:right;color:#24364d}
+#ledger .ledger-book-amount{font-weight:900;color:#c62828;font-size:14px}
+#ledger .ledger-book-date small{display:block;color:#64748b;font-size:11px;margin-top:4px}
+#ledger .ledger-book-actionbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 10px;background:#eaf2ff;border-top:1px solid #c4d8f5;direction:rtl}
+#ledger .ledger-running{display:flex;flex-direction:column;gap:3px;color:#173f7a;font-size:12px}
+#ledger .ledger-running strong{font-size:13px}
+#ledger .ledger-entry-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#ledger .ledger-entry-actions button{margin:0;min-height:36px}
+#ledger .ledger-bill-menu{position:relative}
+#ledger .ledger-bill-menu summary{display:flex;align-items:center;justify-content:center;width:40px;height:38px;border-radius:8px;background:#173f7a;color:#fff;font-size:27px;font-weight:900;cursor:pointer;list-style:none}
+#ledger .ledger-bill-menu summary::-webkit-details-marker{display:none}
+#ledger .ledger-bill-menu[open] .ledger-bill-menu-items{position:absolute;z-index:50;bottom:43px;left:0;min-width:155px;padding:7px;background:#fff;border:1px solid #9bbbe8;border-radius:10px;box-shadow:0 5px 18px #173f7a30;display:flex;flex-direction:column;gap:5px}
+#ledger .ledger-bill-menu-items button{width:100%;text-align:center}
+#ledger .ledger-empty{padding:18px;text-align:center;color:#64748b;background:#f8fafc;border:1px dashed #9bbbe8;border-radius:9px}
+</style>
 
 </body></html>
