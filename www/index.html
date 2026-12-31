@@ -915,7 +915,13 @@ function upsertTxn(t){let i=transactions.findIndex(x=>x.id===t.id);if(i<0)transa
 function migrateBills(){let seen=new Set();for(let b of bills){let c=customerFor(b.customer,b.phone);b.customerId=b.customerId||c.id;let stamp=Number(b.created||b.updated||Date.now());let chargeId='legacy_'+b.id+'_charge',receiptId='legacy_'+b.id+'_receipt';seen.add(chargeId);seen.add(receiptId);upsertTxn({id:chargeId,customerId:b.customerId,type:'charge',amount:Number(b.total)||0,note:`پرانا بل #${b.no}: ${b.detail||''}`,timestamp:new Date((b.date||today())+'T12:00:00').getTime(),sourceBillId:b.id,system:true,updated:Number(b.updated||stamp)});upsertTxn({id:receiptId,customerId:b.customerId,type:'receipt',amount:Number(b.received)||0,note:`پرانے بل #${b.no} پر پہلے سے وصول شدہ رقم`,timestamp:new Date((b.date||today())+'T12:01:00').getTime(),sourceBillId:b.id,system:true,updated:Number(b.updated||stamp)})}
 // تاریخی کھاتہ انٹریاں برقرار رکھی جاتی ہیں۔
 }
-function netBalance(cid){return transactions.filter(t=>t.customerId===cid).reduce((s,t)=>s+(t.type==='charge'?Number(t.amount):-Number(t.amount)),0)}
+function netBalance(cid){
+  if(cid==null)return 0;
+  return transactions
+    .filter(t=>t.customerId!=null&&String(t.customerId)===String(cid))
+    .reduce((sum,t)=>sum+
+      (t.type==='charge'?Number(t.amount)||0:-(Number(t.amount)||0)),0);
+}
 async function saveBill(){let items=collectBillItems().filter(x=>x.detail||x.qty||x.rate),t=items.reduce((n,x)=>n+x.amount,0),r=Number(received.value)||0;if(!customer.value.trim()){await appAlert('کسٹمر کا نام درج کریں۔');return}if(!items.length||items.some(x=>!x.detail||x.qty<=0||x.rate<0)){await appAlert('ہر آئٹم کی تفصیل، درست تعداد اور ریٹ درج کریں۔');return}if(r<0){await appAlert('وصولی درست درج کریں۔');return}if(r>t&&!await appConfirm('وصول شدہ رقم کل رقم سے زیادہ ہے۔ اضافی رقم کسٹمر کے حق میں کھاتے میں شمار ہوگی۔ محفوظ کریں؟'))return;let id=editingId.value||uid('b'),old=bills.find(b=>b.id===id);let chosen=customers.find(x=>x.id===selectedCustomerId&&norm(x.name)===norm(customer.value)&&normPhone(x.phone)===normPhone(phone.value));let c=chosen||(old&&old.customerId&&norm(old.customer)===norm(customer.value)&&normPhone(old.phone)===normPhone(phone.value)?customers.find(x=>x.id===old.customerId)||customerFor(customer.value,phone.value):customerFor(customer.value,phone.value));let joined=items.map(x=>x.detail).join('، '),b={id,no:Number(billNo.value)||nextNo(),date:billDate.value||today(),customer:customer.value.trim(),phone:phone.value.trim(),customerId:c.id,items,detail:joined,qty:items.reduce((n,x)=>n+x.qty,0),rate:items.length===1?items[0].rate:0,total:t,received:r,balance:t-r,created:old?.created||Date.now(),updated:Date.now()};if(old)bills=bills.map(x=>x.id===id?b:x);else bills.push(b);migrateBills();persist();await appAlert(old?'بل تبدیل کر دیا گیا۔':'بل محفوظ ہو گیا۔');resetForm();renderBills();show('records')}
 function renderBills(){let s=(searchBills.value||'').toLowerCase(),arr=[...bills].sort((a,b)=>b.no-a.no).filter(b=>[b.no,b.date,b.customer,b.phone].join(' ').toLowerCase().includes(s));billRows.innerHTML=arr.map(b=>`<tr><td>#${b.no}</td><td>${esc(b.date)}</td><td>${esc(b.customer)}</td><td>${money(b.total)}</td><td>${money(Number(b.total)-Number(b.received))}</td><td><div class="actions"><button class="secondary" onclick="previewBill('${b.id}')">دیکھیں</button><button class="secondary" onclick="editBill('${b.id}')">تبدیل</button><button onclick="shareBill('${b.id}')">WhatsApp</button><button class="danger" onclick="deleteBill('${b.id}')">Delete</button></div></td></tr>`).join('');noBills.classList.toggle('hidden',arr.length!==0)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -1023,7 +1029,141 @@ function invoiceMarkup(b){let items=billItemsFrom(b),rows=items.map(x=>`<tr><td>
 function previewBill(id){let b=bills.find(x=>x.id===id);if(!b)return;currentPreview=id;previewContent.innerHTML=invoiceMarkup(b);show('billPreview')}
 async function shareBill(id){let b=bills.find(x=>x.id===id);if(!b)return;try{migrateBills();let previous=netBalance(b.customerId)-((Number(b.total)||0)-(Number(b.received)||0));let workTotal=Number(b.total)||0;let displayTotal=previous+workTotal;let receivedNow=Number(b.received)||0;let remaining=displayTotal-receivedNow;let copy={...b,summaryRows:[{label:previous>0?'سابقہ بقایا:':previous<0?'سابقہ ایڈوانس:':'سابقہ حساب:',value:previous},{label:'نئے کام کی رقم:',value:workTotal},{label:'ٹوٹل رقم:',value:displayTotal},{label:'وصول شدہ رقم:',value:receivedNow},{label:remaining<0?'باقی ایڈوانس:':'بقایا رقم:',value:remaining}]};let blob=await createInvoicePng(copy);await shareDirectWhatsAppPng(blob,`Farooq-Sons-Bill-${b.no}.png`)}catch(e){console.error('Bill PNG share failed:',e);await appAlert('بل کی PNG تیار یا شیئر نہیں ہو سکی: '+(e.message||'نامعلوم مسئلہ'))}}
 
-async function shareCustomerBills(customerId){try{migrateBills();let customer=customers.find(c=>c.id===customerId);if(!customer){await appAlert('کسٹمر ریکارڈ نہیں ملا۔');return}let list=bills.filter(b=>b.customerId===customerId).sort((a,b)=>Number(b.created||b.updated||0)-Number(a.created||a.updated||0)||String(b.date||'').localeCompare(String(a.date||''))||Number(b.no)-Number(a.no));if(!list.length){await appAlert('اس کسٹمر کا کوئی بل موجود نہیں۔');return}await shareBill(list[0].id)}catch(e){console.error('Customer bill share failed:',e);await appAlert('کسٹمر کا بل شیئر نہیں ہو سکا: '+(e.message||'نامعلوم مسئلہ'))}}
+async function shareCustomerBills(customerId){
+  try{
+    migrateBills();
+    persist();
+
+    const customer=customers.find(
+      c=>c.id!=null&&String(c.id)===String(customerId)
+    );
+
+    if(!customer){
+      await appAlert('کسٹمر ریکارڈ نہیں ملا۔');
+      return;
+    }
+
+    const cid=String(customer.id);
+
+    const customerBills=bills
+      .filter(b=>b.customerId!=null&&String(b.customerId)===cid)
+      .sort((a,b)=>
+        Number(a.created||a.updated||0)-Number(b.created||b.updated||0)||
+        String(a.date||'').localeCompare(String(b.date||''))||
+        Number(a.no||0)-Number(b.no||0)
+      );
+
+    const representedBillIds=new Set(
+      customerBills.map(b=>String(b.id))
+    );
+
+    const customerTransactions=transactions.filter(
+      t=>t.customerId!=null&&String(t.customerId)===cid
+    );
+
+    const charges=customerTransactions.filter(
+      t=>t.type==='charge'
+    );
+
+    const jobs=[];
+
+    for(const bill of customerBills){
+      for(const item of billItemsFrom(bill)){
+        jobs.push({
+          detail:'بل #'+String(bill.no||'—')+
+            ' ('+String(bill.date||'—')+') — '+
+            String(item.detail||'CNC کام'),
+          qty:Number(item.qty)||0,
+          rate:Number(item.rate)||0,
+          amount:Number(item.amount)||
+            ((Number(item.qty)||0)*(Number(item.rate)||0))
+        });
+      }
+    }
+
+    // صرف وہ charge الگ شامل ہوں گے جو کسی دکھائے گئے بل میں شامل نہیں۔
+    const manualCharges=charges
+      .filter(t=>
+        !t.sourceBillId||
+        !representedBillIds.has(String(t.sourceBillId))
+      )
+      .sort((a,b)=>
+        Number(a.timestamp||0)-Number(b.timestamp||0)
+      );
+
+    for(const txn of manualCharges){
+      const amount=Number(txn.amount)||0;
+      const date=Number(txn.timestamp)
+        ?new Date(Number(txn.timestamp)).toLocaleDateString('en-PK')
+        :'—';
+
+      jobs.push({
+        detail:'کھاتہ کام ('+date+') — '+
+          String(txn.note||'کام کی انٹری'),
+        qty:1,
+        rate:amount,
+        amount
+      });
+    }
+
+    if(!charges.length||!jobs.length){
+      await appAlert('اس کسٹمر کے کھاتے میں شیئر کرنے کے لیے کوئی کام موجود نہیں۔');
+      return;
+    }
+
+    // اصل کھاتہ transactions ہی کل رقم اور وصولی کا بنیادی ذریعہ ہیں۔
+    const totalWork=charges.reduce(
+      (sum,t)=>sum+(Number(t.amount)||0),0
+    );
+
+    let balance=netBalance(customer.id);
+    if(Math.abs(balance)<0.005)balance=0;
+
+    let receivedTotal=totalWork-balance;
+    if(Math.abs(receivedTotal)<0.005)receivedTotal=0;
+
+    const isAdvance=balance<0;
+
+    const combined={
+      no:'تمام بل / مکمل کھاتہ',
+      date:new Date().toLocaleDateString('en-PK'),
+      customer:customer.name||customerBills[0]?.customer||'',
+      phone:customer.phone||customerBills[0]?.phone||'',
+      items:jobs,
+      total:totalWork,
+      received:receivedTotal,
+      summaryRows:[
+        {label:'کل کام کی رقم:',value:totalWork},
+        {label:'کل وصول شدہ رقم:',value:receivedTotal},
+        {
+          label:isAdvance?'کسٹمر کا ایڈوانس:':'موجودہ بقایا رقم:',
+          value:Math.abs(balance)
+        }
+      ],
+      summarySide:'left'
+    };
+
+    const blob=await createInvoicePng(combined);
+
+    if(!blob||blob.size<1000){
+      throw Error('تیار ہونے والی PNG درست نہیں ہے۔');
+    }
+
+    const safeId=cid.replace(/[^a-zA-Z0-9_-]/g,'_');
+
+    await shareDirectWhatsAppPng(
+      blob,
+      'Farooq-Sons-All-Bills-'+safeId+'.png'
+    );
+
+  }catch(e){
+    console.error('Customer combined bills share failed:',e);
+    await appAlert(
+      'تمام بلوں کی PNG شیئر نہیں ہو سکی: '+
+      (e.message||'نامعلوم مسئلہ')
+    );
+  }
+}
 
 function blobToBase64(blob){return new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]);r.onerror=()=>reject(Error('تصویر فائل میں تبدیل نہیں ہو سکی۔'));r.readAsDataURL(blob)})}
 
@@ -1629,10 +1769,14 @@ function renderLedger(){
  let list=transactions.filter(t=>t.customerId===c.id).sort((a,b)=>a.timestamp-b.timestamp);
  let bal=netBalance(c.id);
  let state=bal>0?`کسٹمر نے ہمیں دینے ہیں: Rs ${money(bal)}`:bal<0?`ہم نے کسٹمر کو دینے ہیں: Rs ${money(-bal)}`:'حساب برابر ہے';
- ledgerSummary.innerHTML=`<div class="stat"><small>موجودہ کھاتہ</small><strong class="${bal>0?'positive':bal<0?'negative':''}">${state}</strong></div><div class="stat"><small>کل انٹریاں</small><strong>${list.length}</strong></div>`;
+ ledgerSummary.innerHTML=`<div class="stat"><small>موجودہ کھاتہ</small><strong class="${bal>0?'positive':bal<0?'negative':''}">${state}</strong></div><div class="stat"><small>کل انٹریاں</small><strong>${list.filter(t=>!(t.type==='receipt'&&t.system&&t.sourceBillId)).length}</strong></div>`;
  let running=0;
  txnRows.innerHTML=list.map((t,index)=>{
-   running+=(t.type==='charge'?Number(t.amount):-Number(t.amount));
+
+
+
+    running+=(t.type==='charge'?Number(t.amount):-Number(t.amount));
+    if(t.type==='receipt'&&t.system&&t.sourceBillId)return '';
    let dt=new Date(t.timestamp);
    let date=Number.isNaN(dt.getTime())?'تاریخ دستیاب نہیں':dt.toLocaleDateString('en-PK');
    let time=Number.isNaN(dt.getTime())?'':dt.toLocaleTimeString('en-PK');
@@ -1647,7 +1791,8 @@ function renderLedger(){
    if(!t.system){
      action+=`<button class="secondary" onclick="editTxn('${t.id}')">تبدیل</button><button class="danger" onclick="deleteTxn('${t.id}')">Delete</button>`;
    }
-   return `<article class="ledger-entry-card ledger-${t.type}">
+   let billTap=t.type==='charge'&&t.sourceBillId?`onclick="previewBill('${t.sourceBillId}')"`:'';
+    return `<article class="ledger-entry-card ledger-${t.type}" ${billTap} ${billTap?'style="cursor:pointer"':''}>
      <div class="ledger-book-row">
        <div class="ledger-book-cell ledger-book-customer" data-label="کسٹمر نام">${esc(c.name)}</div>
        <div class="ledger-book-cell ledger-book-detail" data-label="کام کی تفصیل">${esc(t.note||typeLabel(t.type))}${t.system?'<small class="ledger-auto-note">پرانے بل سے خودکار انٹری</small>':''}</div>
@@ -1656,7 +1801,7 @@ function renderLedger(){
      </div>
      <div class="ledger-book-actionbar">
        <div class="ledger-running"><small>اس انٹری کے بعد بقایا</small><strong>Rs ${money(running)}</strong></div>
-       <div class="ledger-entry-actions">${action||'—'}</div>
+       <div class="ledger-entry-actions" onclick="event.stopPropagation()">${action||'—'}</div>
      </div>
    </article>`;
  }).join('')||'<div class="ledger-empty">ابھی کھاتہ انٹری موجود نہیں۔</div>';
@@ -2525,6 +2670,7 @@ body.farooq-home #farooqMainHome {
 
   window.downloadFarooqCalcPDF = async function(){
     const entries = window.farooqCalcEntries || [];
+
     if (!entries.length) {
       alert("PDF banane ke liye pehle kam az kam ek calculation karein.");
       return;
@@ -2535,10 +2681,20 @@ body.farooq-home #farooqMainHome {
         (sum, item) => sum + Number(item.result || 0), 0
       );
 
+      if (!Number.isFinite(total) ||
+          entries.some(item =>
+            !Number.isFinite(Number(item.result)) ||
+            !Number.isFinite(Number(item.length)) ||
+            !Number.isFinite(Number(item.width)) ||
+            !Number.isFinite(Number(item.qty))
+          )) {
+        throw new Error("حساب میں غیر درست نمبر موجود ہیں۔");
+      }
+
       const brandImage = await loadFarooqMasterHeader();
 
       const width = 1000;
-      const rowH = 52;
+      const pageHeight = 1415;
       const margin = 48;
       const x = [48, 270, 500, 700, 952];
 
@@ -2548,188 +2704,255 @@ body.farooq-home #farooqMainHome {
 
       const titleY = Math.max(18 + brandHeight + 48, 210);
       const tableY = titleY + 58;
-      const headerH = 58;
-      const totalH = 86;
-      const footerH = 65;
+      const rowH = 42;
+      const headerH = 48;
+      const totalH = 72;
+      const footerReserve = 105;
 
-      const canvasHeight = Math.ceil(
-        tableY + headerH + entries.length * rowH +
-        30 + totalH + footerH
+      const availableRows = Math.floor(
+        (pageHeight - tableY - headerH - 30 -
+         totalH - footerReserve) / rowH
       );
 
-      if (canvasHeight > 30000) {
-        throw new Error("اندراجات کی تعداد اس PDF صفحے کی محفوظ حد سے زیادہ ہے۔");
-      }
-
-      const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = canvasHeight;
-
-      const c = canvas.getContext("2d");
-      if (!c) throw new Error("PDF canvas دستیاب نہیں۔");
-
-      c.fillStyle = "#ffffff";
-      c.fillRect(0, 0, width, canvasHeight);
-
-      if (brandImage) {
-        drawFarooqMasterHeader(c, brandImage, width);
-      }
-
-      c.fillStyle = "#173f7a";
-      c.textAlign = "center";
-      c.textBaseline = "alphabetic";
-      c.direction = "rtl";
-      c.font = "bold 34px Arial";
-      c.fillText("پٹواری حساب کتاب رپورٹ", width / 2, titleY);
-
-      c.strokeStyle = "#173f7a";
-      c.lineWidth = 3;
-      c.strokeRect(
-        22, 22, width - 44, canvasHeight - 44
+      const rowsPerPage = Math.max(
+        1, Math.min(20, availableRows)
       );
 
-      let y = tableY;
+      const pageCount = Math.ceil(entries.length / rowsPerPage);
+      const pageImages = [];
 
-      c.fillStyle = "#173f7a";
-      c.fillRect(x[0], y, x[4] - x[0], headerH);
+      function drawWatermark(c) {
+        c.save();
+        c.globalAlpha = 0.075;
+        c.fillStyle = "#173f7a";
+        c.textAlign = "center";
+        c.direction = "ltr";
+        c.font = "bold 66px Arial";
+        c.fillText("CNC", width - 155, pageHeight - 90);
+        c.restore();
+      }
 
-      c.strokeStyle = "#173f7a";
-      c.lineWidth = 2;
-      c.strokeRect(x[0], y, x[4] - x[0], headerH);
+      function drawPage(pageIndex) {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = pageHeight;
 
-      c.fillStyle = "#ffffff";
-      c.font = "bold 23px Arial";
-      c.textAlign = "center";
-      c.direction = "rtl";
+        const c = canvas.getContext("2d");
+        if (!c) throw new Error("PDF canvas دستیاب نہیں۔");
 
-      const labels = ["نمبر شمار", "سائز", "تعداد", "پٹواری"];
+        c.fillStyle = "#ffffff";
+        c.fillRect(0, 0, width, pageHeight);
 
-      labels.forEach((label, i) => {
-        const right = x[4 - i];
-        const left = x[3 - i];
-        c.fillText(label, (left + right) / 2, y + 37);
-      });
-
-      y += headerH;
-
-      entries.forEach((item, index) => {
-        c.fillStyle = index % 2 ? "#f0f5fc" : "#ffffff";
-        c.fillRect(x[0], y, x[4] - x[0], rowH);
-
-        c.strokeStyle = "#9bbbe8";
-        c.lineWidth = 1.5;
-        c.strokeRect(x[0], y, x[4] - x[0], rowH);
-
-        c.beginPath();
-        for (let j = 1; j < x.length - 1; j++) {
-          c.moveTo(x[j], y);
-          c.lineTo(x[j], y + rowH);
+        if (brandImage) {
+          drawFarooqMasterHeader(c, brandImage, width);
         }
-        c.stroke();
 
-        const values = [
-          String(index + 1),
-          String(item.length) + " × " + String(item.width),
-          String(item.qty),
-          Number(item.result || 0).toFixed(2)
-        ];
+        c.fillStyle = "#173f7a";
+        c.textAlign = "center";
+        c.textBaseline = "alphabetic";
+        c.direction = "rtl";
+        c.font = "bold 34px Arial";
+        c.fillText("پٹواری حساب کتاب رپورٹ", width / 2, titleY);
 
-        values.forEach((value, i) => {
-          c.fillStyle = i === 3 ? "#bd3030" : "#173f7a";
-          c.font = i === 3 ? "bold 24px Arial" : "bold 22px Arial";
-          c.textAlign = "center";
-          c.direction = "ltr";
+        c.strokeStyle = "#173f7a";
+        c.lineWidth = 3;
+        c.strokeRect(22, 22, width - 44, pageHeight - 44);
 
+        let y = tableY;
+
+        c.fillStyle = "#173f7a";
+        c.fillRect(x[0], y, x[4] - x[0], headerH);
+
+        c.strokeStyle = "#173f7a";
+        c.lineWidth = 2;
+        c.strokeRect(x[0], y, x[4] - x[0], headerH);
+
+        c.fillStyle = "#ffffff";
+        c.font = "bold 21px Arial";
+        c.textAlign = "center";
+        c.direction = "rtl";
+
+        const labels = ["نمبر شمار", "سائز", "تعداد", "پٹواری"];
+
+        labels.forEach((label, i) => {
           const right = x[4 - i];
           const left = x[3 - i];
-          c.fillText(value, (left + right) / 2, y + 34);
+          c.fillText(label, (left + right) / 2, y + 32);
         });
 
-        y += rowH;
-      });
+        y += headerH;
 
-      y += 30;
+        const first = pageIndex * rowsPerPage;
+        const last = Math.min(first + rowsPerPage, entries.length);
 
-      c.fillStyle = "#e8f0fc";
-      c.fillRect(x[0], y, x[4] - x[0], totalH);
+        for (let index = first; index < last; index++) {
+          const item = entries[index];
 
-      c.strokeStyle = "#173f7a";
-      c.lineWidth = 2;
-      c.strokeRect(x[0], y, x[4] - x[0], totalH);
+          c.fillStyle = (index % 2) ? "#f0f5fc" : "#ffffff";
+          c.fillRect(x[0], y, x[4] - x[0], rowH);
 
-      c.fillStyle = "#173f7a";
-      c.font = "bold 28px Arial";
-      c.direction = "rtl";
-      c.textAlign = "right";
-      c.fillText("کل پٹواری:", 925, y + 54);
+          c.strokeStyle = "#9bbbe8";
+          c.lineWidth = 1.5;
+          c.strokeRect(x[0], y, x[4] - x[0], rowH);
 
-      c.fillStyle = "#bd3030";
-      c.direction = "ltr";
-      c.textAlign = "left";
-      c.fillText(total.toFixed(2), 70, y + 54);
+          c.beginPath();
+          for (let j = 1; j < x.length - 1; j++) {
+            c.moveTo(x[j], y);
+            c.lineTo(x[j], y + rowH);
+          }
+          c.stroke();
 
-      y += totalH + 35;
+          const values = [
+            String(index + 1),
+            String(item.length) + " × " + String(item.width),
+            String(item.qty),
+            Number(item.result || 0).toFixed(2)
+          ];
 
-      c.strokeStyle = "#9bbbe8";
-      c.lineWidth = 2;
-      c.beginPath();
-      c.moveTo(margin, y);
-      c.lineTo(width - margin, y);
-      c.stroke();
+          values.forEach((value, i) => {
+            c.fillStyle = i === 3 ? "#bd3030" : "#173f7a";
+            c.font = i === 3
+              ? "bold 21px Arial"
+              : "bold 19px Arial";
+            c.textAlign = "center";
+            c.direction = "ltr";
 
-      c.fillStyle = "#173f7a";
-      c.font = "bold 21px Arial";
-      c.textAlign = "center";
-      c.direction = "rtl";
-      c.fillText("فاروق اینڈ سنز CNC مشین ورکس", width / 2, y + 38);
+            const right = x[4 - i];
+            const left = x[3 - i];
+            c.fillText(value, (left + right) / 2, y + 28);
+          });
 
-      // ایک ہی تصویر، ایک ہی PDF صفحہ
-      const data = canvas.toDataURL("image/jpeg", 0.92).split(",")[1];
-      const binary = atob(data);
-      const pageHeight = canvas.height * 595 / canvas.width;
+          y += rowH;
+        }
 
-      const stream = "q\n595 0 0 " + pageHeight +
-        " 0 0 cm\n/Im0 Do\nQ";
+        if (pageIndex === pageCount - 1) {
+          y += 24;
 
+          c.fillStyle = "#e8f0fc";
+          c.fillRect(x[0], y, x[4] - x[0], totalH);
+
+          c.strokeStyle = "#173f7a";
+          c.lineWidth = 2;
+          c.strokeRect(x[0], y, x[4] - x[0], totalH);
+
+          c.fillStyle = "#173f7a";
+          c.font = "bold 26px Arial";
+          c.direction = "rtl";
+          c.textAlign = "right";
+          c.fillText("کل پٹواری:", 925, y + 46);
+
+          c.fillStyle = "#bd3030";
+          c.direction = "ltr";
+          c.textAlign = "left";
+          c.fillText(total.toFixed(2), 70, y + 46);
+
+          y += totalH + 25;
+        }
+
+        c.strokeStyle = "#9bbbe8";
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(margin, pageHeight - 112);
+        c.lineTo(width - margin, pageHeight - 112);
+        c.stroke();
+
+        drawWatermark(c);
+
+        c.fillStyle = "#173f7a";
+        c.font = "bold 19px Arial";
+        c.textAlign = "center";
+        c.direction = "rtl";
+        c.fillText(
+          "فاروق اینڈ سنز CNC مشین ورکس",
+          width / 2,
+          pageHeight - 72
+        );
+
+        c.font = "16px Arial";
+        c.direction = "ltr";
+        c.fillText(
+          "Page " + (pageIndex + 1) + " / " + pageCount,
+          width / 2,
+          pageHeight - 42
+        );
+
+        return canvas;
+      }
+
+      for (let p = 0; p < pageCount; p++) {
+        const canvas = drawPage(p);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
+        const encoded = dataUrl.split(",")[1];
+
+        if (!encoded || encoded.length < 100) {
+          throw new Error("PDF صفحہ درست تصویر میں تبدیل نہیں ہوا۔");
+        }
+
+        pageImages.push(atob(encoded));
+        canvas.width = 1;
+        canvas.height = 1;
+      }
+
+      // Multi-page PDF: ہر صفحے کی الگ JPEG تصویر اور PDF Page Object
       const objects = [];
+      const kids = [];
+
       objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
-      objects[2] = "<< /Type /Pages /Kids [5 0 R] /Count 1 >>";
 
-      objects[3] =
-        "<< /Type /XObject /Subtype /Image /Width " +
-        canvas.width + " /Height " + canvas.height +
-        " /ColorSpace /DeviceRGB /BitsPerComponent 8 " +
-        "/Filter /DCTDecode /Length " + binary.length +
-        " >>\nstream\n" + binary + "\nendstream";
+      for (let i = 0; i < pageCount; i++) {
+        const imageId = 3 + i * 3;
+        const contentId = imageId + 1;
+        const pageId = imageId + 2;
+        kids.push(pageId + " 0 R");
 
-      objects[4] =
-        "<< /Length " + stream.length +
-        " >>\nstream\n" + stream + "\nendstream";
+        const binary = pageImages[i];
+        const stream =
+          "q\n595 0 0 842 0 0 cm\n/Im0 Do\nQ";
 
-      objects[5] =
-        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 " +
-        pageHeight + "] /Resources << /XObject << /Im0 3 0 R >> >> " +
-        "/Contents 4 0 R >>";
+        objects[imageId] =
+          "<< /Type /XObject /Subtype /Image /Width " +
+          width + " /Height " + pageHeight +
+          " /ColorSpace /DeviceRGB /BitsPerComponent 8 " +
+          "/Filter /DCTDecode /Length " + binary.length +
+          " >>\nstream\n" + binary + "\nendstream";
+
+        objects[contentId] =
+          "<< /Length " + stream.length +
+          " >>\nstream\n" + stream + "\nendstream";
+
+        objects[pageId] =
+          "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] " +
+          "/Resources << /XObject << /Im0 " + imageId +
+          " 0 R >> >> /Contents " + contentId + " 0 R >>";
+      }
+
+      objects[2] =
+        "<< /Type /Pages /Kids [" + kids.join(" ") +
+        "] /Count " + pageCount + " >>";
 
       let pdf = "%PDF-1.4\n";
       const offsets = [0];
+      const objectCount = 2 + pageCount * 3;
 
-      for (let i = 1; i <= 5; i++) {
+      for (let i = 1; i <= objectCount; i++) {
+        if (!objects[i]) {
+          throw new Error("PDF object مکمل نہیں بنا۔");
+        }
         offsets[i] = pdf.length;
         pdf += i + " 0 obj\n" + objects[i] + "\nendobj\n";
       }
 
       const xref = pdf.length;
-      pdf += "xref\n0 6\n";
+      pdf += "xref\n0 " + (objectCount + 1) + "\n";
       pdf += "0000000000 65535 f \n";
 
-      for (let i = 1; i <= 5; i++) {
+      for (let i = 1; i <= objectCount; i++) {
         pdf += String(offsets[i]).padStart(10, "0") +
           " 00000 n \n";
       }
 
-      pdf += "trailer\n<< /Size 6 /Root 1 0 R >>\n";
-      pdf += "startxref\n" + xref + "\n%%EOF";
+      pdf += "trailer\n<< /Size " + (objectCount + 1) +
+        " /Root 1 0 R >>\nstartxref\n" + xref + "\n%%EOF";
 
       const bytes = new Uint8Array(pdf.length);
       for (let i = 0; i < pdf.length; i++) {
@@ -2737,6 +2960,13 @@ body.farooq-home #farooqMainHome {
       }
 
       const blob = new Blob([bytes], {type: "application/pdf"});
+
+      if (blob.size < 500 || bytes[0] !== 37 ||
+          bytes[1] !== 80 || bytes[2] !== 68 ||
+          bytes[3] !== 70 || bytes[4] !== 45) {
+        throw new Error("تیار شدہ PDF کی تصدیق ناکام ہوگئی۔");
+      }
+
       const fileName = "Farooq-Patwari-Report-" +
         new Date().toISOString().slice(0, 10) + ".pdf";
 
@@ -2764,15 +2994,21 @@ body.farooq-home #farooqMainHome {
           fileName
         });
 
-        if (result && result.success) {
-          alert("برانڈڈ PDF کامیابی سے محفوظ ہوگئی۔");
+        if (result && result.success &&
+            Number(result.bytesWritten) === blob.size) {
+          alert(
+            "PDF کامیابی سے محفوظ ہوگئی۔ صفحات: " +
+            pageCount + "، سائز: " + blob.size + " بائٹس"
+          );
           return;
         }
+
+        if (result && result.cancelled) return;
 
         throw new Error(
           result && result.message
             ? result.message
-            : "Android میں PDF محفوظ نہیں ہو سکی۔"
+            : "Android میں مکمل PDF محفوظ ہونے کی تصدیق نہیں ہوئی۔"
         );
       }
 
@@ -2787,7 +3023,7 @@ body.farooq-home #farooqMainHome {
 
     } catch (error) {
       console.error("Branded Patwari PDF failed:", error);
-      alert("PDF تیار نہیں ہو سکی: " +
+      alert("PDF تیار یا محفوظ نہیں ہو سکی: " +
         (error && error.message ? error.message : String(error)));
     }
   };
